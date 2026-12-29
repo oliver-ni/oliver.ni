@@ -1,4 +1,4 @@
-/** The 88x31 buttons pinned to the bulletin board, in order. Each has a picture at /8831/<name>.webp, raised edge included. */
+/** The 88x31 buttons pinned to the bulletin board, in order. Each has a picture at /8831/<name>.webp. */
 type Button = { name: string; href: string; label?: string };
 
 export const buttons: Button[] = [
