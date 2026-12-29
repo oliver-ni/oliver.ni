@@ -17,7 +17,7 @@ import { LAMP_IN, lampRim, light, PRINTER_X, times } from './room/light.ts';
 import type { Time } from './room/light.ts';
 import { bird, cycling, drum, inDrum, lampOff, litArrows, monitorBlink, monitorOff, odor, odorDuration, spaghetti } from './room/overlays.ts';
 import { leafStage, LEAVES, REGROWING } from './room/plant.ts';
-import { TABLE_DEPTH, wisps } from './room/table.ts';
+import { TABLE_DEPTH, tableX, wisps } from './room/table.ts';
 import type { Stage } from './stage.ts';
 import type { Cat } from './cat/cat.ts';
 import type { Point, Rgb, Tossed } from './types.ts';
@@ -302,8 +302,8 @@ export function makePicture(canvas: HTMLCanvasElement, stage: Stage) {
     const layers: (Cat | 'matic')[] = [...sorted];
     layers.splice(front < 0 ? layers.length : front, 0, 'matic');
     // Draw the wisps over the seat but under anyone crossing in front.
-    let mistPending = home().room.printer;
-    const mist = () => wisps(image, EDGE, roomState().age, frame.glow);
+    let mistPending = true;
+    const mist = () => wisps(image, EDGE + tableX(home().small), roomState().age, frame.glow);
     for (const body of layers) {
       // Matic never goes behind the table.
       const row = body === 'matic' ? TABLE_DEPTH : depthBy(matic, body);

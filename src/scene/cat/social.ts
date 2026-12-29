@@ -26,9 +26,11 @@ export function beside(cat: Cat, gap = 30): Point {
 export function* makeRoom(cat: Cat): Plan {
   const { floor } = cat.scene;
   if (cat.perch || !inside(cat, [cat.x, cat.y])) return;
-  // Towards whichever side has more floor.
+  // Towards whichever side has more floor. On the short rug, a cat
+  // stepping aside at the tree needs to clear the table on her way past.
   const { x, y } = cat.other;
-  yield* walk(cat, [x + (x - floor.left > floor.right - x ? -36 : 36), y]);
+  const row = cat.scene.small ? Math.max(y, floor.top) : y;
+  yield* walk(cat, [x + (x - floor.left > floor.right - x ? -36 : 36), row]);
 }
 
 // Hold the partner in place until the pounce.
