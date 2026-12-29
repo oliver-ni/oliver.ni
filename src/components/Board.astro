@@ -1,15 +1,11 @@
 ---
-// The bulletin board, with an 88x31 button for each site. The pictures go in the page itself: fetched one by one, they
-// run into OCF's rate limit after a few reloads.
-import { readFileSync } from 'node:fs';
+// The bulletin board, with an 88x31 button for each site.
 import { buttons } from '../data/buttons.ts';
-
-const picture = (name: string) => `data:image/webp;base64,${readFileSync(`public/8831/${name}.webp`, 'base64')}`;
 ---
 <div id="aside">
   <div id="buttons">
     {buttons.map(({ name, href, label = name }) => (
-      <a href={href} target="_blank"><span><img src={picture(name)} width="88" height="31" alt={`${label} (opens in a new tab)`} /></span></a>
+      <a href={href} target="_blank"><span><img src={`/8831/${name}.webp`} width="88" height="31" alt={`${label} (opens in a new tab)`} /></span></a>
     ))}
   </div>
 </div>
