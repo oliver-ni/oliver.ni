@@ -644,11 +644,21 @@ header p {
   border: 0;
   background: none;
   color: var(--link, #101828);
-  opacity: 0.35;
+  opacity: 0;
+  transition: opacity 150ms ease-out;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-#pause:hover, #pause:focus-visible, #pause[aria-pressed='true'] {
+/* Shown while the mouse is on the room or the room is stopped. Always shown where there's no mouse, and to visitors who ask for less motion. */
+body:has(#scene:hover) #pause, #pause[aria-pressed='true'] {
+  opacity: 0.35;
+}
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  #pause {
+    opacity: 0.35;
+  }
+}
+#pause:hover, #pause:focus-visible {
   opacity: 0.7;
 }
 #pause svg {
