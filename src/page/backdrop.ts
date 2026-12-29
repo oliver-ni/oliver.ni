@@ -1,5 +1,6 @@
 // The room behind the cats: a picture for each lighting, cross-faded as the day goes on.
 import type { Phase } from './daylight.ts';
+import { loaded, retryImage } from './retry.ts';
 import { LIGHTINGS, TV_URL, roomNow, roomUrl, shownAt } from './rooms.ts';
 import type { Lighting, RoomName } from './rooms.ts';
 
@@ -22,7 +23,7 @@ export type Backdrop = ReturnType<typeof makeBackdrop>;
 
 /** Puts the room's pictures before `moving`, the canvas with the cats, and shows the ones for `first`. */
 export function makeBackdrop(moving: HTMLCanvasElement, first: Phase, chosenChart: string | null) {
-  const screens = Object.assign(new Image(), { src: TV_URL });
+  const screens = Object.assign(new Image(), { onerror: () => retryImage(screens), src: TV_URL });
   let shown: Lighting[] = [];
   let chart = chosenChart === null ? nextChart() : Number(chosenChart);
 
@@ -32,13 +33,16 @@ export function makeBackdrop(moving: HTMLCanvasElement, first: Phase, chosenChar
     if (lighting === 'dark') canvas.id = 'dark';
     // The image for each window size, loaded only when it's needed: OCF limits how fast the site can be asked for files.
     const images: Partial<Record<RoomName, HTMLImageElement>> = {};
-    const load = (room: RoomName) => images[room] ??= Object.assign(new Image(), {
-      onload: paint,
-      // Tried again the next time the room is lit, but not at once: `?play` lights it every frame.
-      onerror: () => setTimeout(() => { delete images[room]; }, 30_000),
-      fetchPriority: lighting === 'dark' ? 'low' : 'high',
-      src: roomUrl(room, lighting),
-    });
+    function load(room: RoomName) {
+      const image = images[room] ??= Object.assign(new Image(), {
+        onload: paint,
+        // Once it gives up, it starts over the next time the room is lit.
+        onerror: () => { if (!retryImage(image)) delete images[room]; },
+        fetchPriority: lighting === 'dark' ? 'low' : 'high',
+        src: roomUrl(room, lighting),
+      });
+      return image;
+    }
     function paint() {
       if (!shown.includes(lighting)) return;
       const room = roomNow(), image = load(room);
@@ -50,7 +54,7 @@ export function makeBackdrop(moving: HTMLCanvasElement, first: Phase, chosenChar
       const left = TV.left + (TV.shift[room] ?? 0);
       context.drawImage(screens, chart * TV.width, row * TV.height, TV.width, TV.height, left, TV.top, TV.width, TV.height);
     }
-    const ready = () => Promise.all([load(roomNow()).decode(), screens.decode().catch(() => {})]).then(paint, () => {});
+    const ready = () => Promise.all([load(roomNow()), screens].map(loaded)).then(paint);
     screens.addEventListener('load', paint);
     moving.before(canvas);
     return { lighting, canvas, load, paint, ready };

@@ -1,7 +1,9 @@
 // Runs in the homepage's head, before anything is drawn: the right time of day, and an early start on the room.
 import { colorPage, phaseNow } from './daylight.ts';
+import { retryPage } from './retry.ts';
 import { TV_URL, roomNow, roomUrl, shownAt } from './rooms.ts';
 
+retryPage();
 const phase = phaseNow();
 colorPage(phase);
 
