@@ -130,7 +130,7 @@ function viewOf(timeline: Shot[]): View {
 const query = new URLSearchParams(location.hash.slice(1));
 const state = {
   cat: query.get('cat') === 'heap' ? 1 : 0, wide: false, night: query.get('light') === 'night', speed: 1, step: 0, spent: 0,
-  playing: !matchMedia('(prefers-reduced-motion: reduce)').matches,
+  playing: true,
   animation: animations.find(({ id }) => id === query.get('play')) ?? animations[0],
 };
 const roomAt = (name: 'day' | 'night') => Object.assign(new Image(), { src: `/home/rooms/full/${name}.webp` });

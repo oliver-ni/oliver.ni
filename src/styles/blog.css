@@ -21,7 +21,6 @@ time { color: var(--muted); font-variant-numeric: tabular-nums; }
 /* Links rise into a game button when hovered, as on the front page. */
 .posts a, .post a, .back a { --fill: linear-gradient(var(--mark, #f6b675) 0 0) no-repeat; margin: 0 -2px; padding: 0 2px; color: var(--link, #101828); font-weight: 500; background: var(--fill), var(--fill); background-size: calc(100% - 4px) 2px; background-position: 50% 100%; transition: background-size 200ms cubic-bezier(0.2, 0, 0, 1), background-position 200ms cubic-bezier(0.2, 0, 0, 1); }
 @media (hover: hover) { :is(.posts, .post, .back) a:hover { background-size: calc(100% - 4px) 100%, 100% calc(100% - 4px); background-position: 50% 100%, 50% calc(100% - 2px); } }
-@media (prefers-reduced-motion: reduce) { .posts a, .post a, .back a { transition: none; } }
 
 .post { margin-top: 1.75em; overflow-wrap: break-word; }
 .post p, .post li { text-wrap: pretty; }
