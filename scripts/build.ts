@@ -2,7 +2,7 @@
 import { LAMP_IN, lightsOf, PRINTER_X, ROOMS, SERVER_X, TV_X } from '../src/scene/room/light.ts';
 import { chairArms, chairBack, chairBase, chairSeat, chairStem } from '../src/scene/room/overlays.ts';
 import { noteCells, padBars, padLeft, padTiles, TARGET_Y } from '../src/scene/room/pad.ts';
-import { TABLE_DEPTH, TABLE_X } from '../src/scene/room/table.ts';
+import { TABLE_DEPTH, tableX } from '../src/scene/room/table.ts';
 import { mkdirSync } from 'node:fs';
 import { at, dot, glaze, rect, save, saveNear, shape, stamp, standsAt, strokes, sunlight } from './px.ts';
 
@@ -448,25 +448,33 @@ ciiii
 .css
 ..t`);
 
-// Walnut coffee table. The top flares one pixel over six rows.
-if (printer) at(TABLE_X, 0, () => standsAt(TABLE_DEPTH, () => {
-shape('t',[101,114,149],[106,115,155],[108,121,153]);
-strokes('n',[105,114,119],[105,145,151]);
-rect(113,99,3,7,'d');
+// Walnut coffee table. The square top reaches further back, with the same front lip and feet.
+at(tableX(small), 0, () => standsAt(TABLE_DEPTH, () => {
+const left = small ? 127 : 111;
+shape('t',[101,left+3,149],[106,left+4,155],[108,left+10,153]);
+strokes('n',[105,left+3,left+8],[105,145,151]);
+rect(left+2,99,3,7,'d');
 rect(144,99,3,7,'D');
-rect(113,100,1,5,'o');
+rect(left+2,100,1,5,'o');
 rect(144,100,1,5,'w');
-rect(116,100,28,2,'D');
-shape('O',[92,112,148],[98,111,149]);
-shape('o',[92,134,148],[98,144,149]);
-strokes('A',[92,112,134],[98,111,126],[95,128,130]);
-rect(111,99,39,2,'w');
-rect(111,99,1,2,'o');
+rect(left+5,100,139-left,2,'D');
+if (small) {
+  shape('O',[88,128,148],[98,127,149]);
+  shape('o',[88,136,148],[98,145,149]);
+  strokes('A',[88,128,136],[91,132,135],[98,127,137]);
+} else {
+  shape('O',[92,112,148],[98,111,149]);
+  shape('o',[92,134,148],[98,144,149]);
+  strokes('A',[92,112,134],[98,111,126],[95,128,130]);
+}
+rect(left,99,150-left,2,'w');
+rect(left,99,1,2,'o');
 rect(141,99,9,2,'d');
 
 // Celadon pot, knob, lid and a loop of handle on the window side.
-strokes('w', [95,118,127], [96,119,125], [97,131,136]);
-stamp(114,88,`
+const [potX, potY] = small ? [127,84] : [114,88];
+strokes('w', [potY+7,potX+4,potX+13], [potY+8,potX+5,potX+11]);
+stamp(potX,potY,`
 ......bV
 ....ibbBBa
 .Baa.aaVV....bB
@@ -476,6 +484,7 @@ V..biBbBBBaaV
 ...aBBBBaaV
 ....VaaaVV`);
 // One cup of green tea. The near lip catches the light.
+strokes('w', [97,131,136]);
 stamp(130,93,`
 iGgLi
 iiicbbb

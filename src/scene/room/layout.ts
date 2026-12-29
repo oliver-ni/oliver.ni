@@ -85,11 +85,11 @@ const RUG: Point = [134, 117];
 // The rooms for narrower windows have fewer sights, and less floor.
 const SMALL_SIGHTS: Record<'pad' | 'tv' | 'tree', Sight> = {
   pad: { at: [118, 120], faces: 60 },
-  tv: { at: [116, 111], faces: 56 },
+  tv: { at: [116, 114], faces: 56 },
   tree: { at: [160, 112], faces: 190 },
 };
 const { printer: PRINTER, pad: PAD, monitor: MONITOR } = SIGHTS, TREE = SMALL_SIGHTS.tree;
-const FLOOR_ENDS: Record<RoomName, Point> = { wide: [106, 277], full: [106, 265], cosy: [106, 226], snug: [106, 184], small: [112, 182] };
+const FLOOR_ENDS: Record<RoomName, Point> = { wide: [106, 277], full: [106, 265], cosy: [106, 226], snug: [106, 184], small: [111, 182] };
 const movedIn = ({ at: [x, y], faces }: Sight, by: number): Sight => ({ at: [x + by, y], faces: faces + by });
 
 function sightsOf(name: RoomName, room: Room): Sights {
@@ -142,16 +142,19 @@ const frozen = <Value>(value: Value): Value => {
 function makeHome(name: RoomName) {
   const room = ROOMS[name], small = name === 'small';
   const [left, right] = FLOOR_ENDS[name];
+  // On the short rug the cats turn right in front of the table. Leave
+  // room for the outstretched paws on the diagonal running stride.
+  const top = small ? 114 : FLOOR.top;
   return frozen({
     name, room, small,
-    floor: { ...FLOOR, left, right },
+    floor: { ...FLOOR, left, right, top },
     places: placesOf(room),
     sights: sightsOf(name, room),
     rug: [small ? 144 : 134, RUG[1]] as Point,
     standing: nearOf(name),
     lights: lightsOf(name),
     plant: leafArt(room),
-    meetAt: 107, blocked, detour,
+    meetAt: small ? top : 107, blocked, detour,
   });
 }
 /** One apartment, as it's laid out for one window size. */
@@ -170,10 +173,15 @@ export function cleaningRoute({ room, small }: Home): Route {
   if (room.extras) return { ...route, dock: [290 + room.plantIn!, 110], pickup: 228, bend: 162 };
   const home = room.shown[1] - 17;
   if (room.desk) return { ...route, dock: [home, 112], pickup: 184 };
-  // On a short rug the first cat steps back, away from the second cat.
+  // On the phone, turn clear of the pad and leave the cat room beside
+  // the table, eight rows back from Matic's first pass.
+  if (small) return {
+    dock: [home, 108], lane: 115, front: 123, left: 114, pickup: 133,
+    lookout: [122, 124], refuge: [155, 107],
+  };
   return {
-    ...route, dock: [home, 108], pickup: small ? 133 : 141,
-    lookout: [small ? 122 : 124, 124], refuge: [small ? 149 : 171, 103],
+    ...route, dock: [home, 108], pickup: 141,
+    lookout: [124, 124], refuge: [171, 103],
   };
 }
 
