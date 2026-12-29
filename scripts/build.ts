@@ -47,11 +47,13 @@ for (const [index, { planks }] of repeats.entries()) courses[index].splice(1, 0,
 // relight restores in the sunlit patches after dark. The short ends lean out
 // one pixel per course, following the rug and the dance pads.
 const foot = (x: number) => x + Math.sign(x - 144);
+// The floor's two ends, past the room on each side.
+const FLOOR = [-600, 888];
 const ends = [];
 for (const [index, [top, ...planks]] of courses.entries()) {
   const bottom = (courses[index + 1]?.[0] ?? 128) - 1;
   for (const [i, [left, tone]] of planks.entries()) {
-    const right = planks[i + 1]?.[0] ?? 888;
+    const right = planks[i + 1]?.[0] ?? FLOOR[1];
     shape(tone, [top,left,right-1], [bottom,foot(left),foot(right)-1]);
     ends.push([top, bottom, left, foot(left)]);
   }
@@ -70,7 +72,7 @@ for (const [top, bottom, left, tip] of ends) {
   shape('ray', [top,left+1,left+1], [bottom,tip+1,tip+1]);
 }
 
-for (const [top] of courses) strokes(top === 79 ? 'oak' : 'seam', [top,-600,887]);
+for (const [top] of courses) strokes(top === 79 ? 'oak' : 'seam', [top,FLOOR[0],FLOOR[1]-1]);
 
 // Draws marks in the wood, and again on the repeated planks.
 function grain(colour: string, ...rows: number[][]) {
