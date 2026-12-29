@@ -13,10 +13,10 @@
 @font-face {
   font-family: 'Absans Fallback';
   src: local('Arial'), local('Liberation Sans');
-  size-adjust: 104.05%;
-  ascent-override: 98.99%;
-  descent-override: 31.72%;
-  line-gap-override: 3.84%;
+  size-adjust: 105.39%;
+  ascent-override: 97.73%;
+  descent-override: 31.32%;
+  line-gap-override: 3.79%;
 }
 /* `shown` columns from `from`, as in scene/light.ts. Full and wide include the floor beyond the plant. */
 /* One room pixel (--px) is always a whole number of screen pixels (--dot), so every pixel comes out the same size. */
@@ -63,7 +63,7 @@
   }
 }
 /* Short windows have less space above the name. */
-@media (min-width: 1100px) and (max-height: 700px) {
+@media (min-width: 1100px) and (max-height: 760px) {
   :root {
     --head: calc(var(--font) * 25.9);
   }
@@ -79,14 +79,14 @@
 /* In between, the board hangs above the desk instead, so the room can grow until the window almost reaches the text. */
 @media (min-width: 1100px) and (min-aspect-ratio: 3 / 2) and (max-aspect-ratio: 2099 / 1000) {
   :root {
-    --head: calc(var(--font) * 23.2);
+    --head: calc(var(--font) * 23.7);
     --tall: 116;
     --most: calc(var(--font) * 0.32);
   }
 }
-@media (min-width: 1100px) and (min-aspect-ratio: 3 / 2) and (max-aspect-ratio: 2099 / 1000) and (max-height: 700px) {
+@media (min-width: 1100px) and (min-aspect-ratio: 3 / 2) and (max-aspect-ratio: 2099 / 1000) and (max-height: 760px) {
   :root {
-    --head: calc(var(--font) * 22.2);
+    --head: calc(var(--font) * 22.7);
   }
 }
 * {
@@ -227,7 +227,7 @@ header p + p:not(.latest) {
 h1 {
   margin: 0;
   color: var(--link, #101828);
-  font: 400 5.7em/normal 'Oliver Ni', cursive;
+  font: 400 6.4em/normal 'Oliver Ni', cursive;
   white-space: nowrap;
 }
 header p {
@@ -570,7 +570,7 @@ header p {
     white-space: nowrap;
   }
 }
-@media (min-width: 1100px) and (max-height: 700px) {
+@media (min-width: 1100px) and (max-height: 760px) {
   header {
     padding-top: 2em;
   }
