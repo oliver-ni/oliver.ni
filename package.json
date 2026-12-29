@@ -2,11 +2,12 @@
   "name": "oliver.ni",
   "private": true,
   "type": "module",
+  "engines": { "node": ">=24" },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "check": "astro sync && tsc --noEmit",
-    "rooms": "for room in full wide cosy snug small; do node scripts/build.ts $room || exit; done; for chart in 1 2 3 4 5; do node scripts/build.ts full $chart || exit; done; python3 scripts/webp.py"
+    "rooms": "for room in full wide cosy snug small; do node scripts/build.ts $room || exit; done; for chart in 1 2 3 4 5; do node scripts/build.ts full $chart || exit; done; node scripts/webp.ts"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.14",
@@ -15,6 +16,7 @@
   "devDependencies": {
     "@types/node": "^24.0.0",
     "esbuild": "^0.28.2",
+    "sharp": "^0.34.5",
     "typescript": "^5.9.0"
   }
 }

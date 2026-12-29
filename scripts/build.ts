@@ -13,7 +13,7 @@ import { charts } from './charts.ts';
 
 const name = process.argv[2] ?? 'full';
 const small = name === 'small';
-// Every room has the first chart. The others are built for their screens, which webp.py cuts out.
+// Every room has the first chart. The others are built for their screens, which webp.ts cuts out.
 const number = +(process.argv[3] ?? 0), chart = charts[number];
 const { extras, desk, deskIn, plantIn, tvIn: tv, printer } = ROOMS[name];
 
@@ -875,7 +875,7 @@ ggGGGGGGgLGGGGhh
 });
 }
 
-// The pictures go in .rooms/, for webp.py to pack. The first chart's also say what stands in front of what.
+// The pictures go in .rooms/, for webp.ts to pack. The first chart's also say what stands in front of what.
 const folder = number ? `.rooms/tv/${number}/` : `.rooms/${name}/`;
 mkdirSync(folder, { recursive: true });
 if (!number) saveNear(`src/scene/near/${name}.ts`);
