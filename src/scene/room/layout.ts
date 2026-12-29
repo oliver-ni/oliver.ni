@@ -46,7 +46,10 @@ function blocked(cat: Cat, to: SpotName | null, falling: (SpotName | null)[], ri
 }
 
 // Around the inspector at the litter robot.
-const detour = (cat: Cat, dx: number, y: number) => cat.other.claims.includes('drum') && Math.abs(cat.x - drum.x) < 50 && Math.abs(dx) > 10 ? Math.max(116, y) : y;
+function detour(cat: Cat, dx: number, y: number) {
+  const inTheWay = cat.other.claims.includes('drum') && Math.abs(cat.x - drum.x) < 50 && Math.abs(dx) > 10;
+  return inTheWay ? Math.max(116, y) : y;
+}
 
 function* hopOnPlush(cat: Cat, up: boolean): Plan {
   if (up) {

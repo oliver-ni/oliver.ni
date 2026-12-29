@@ -129,9 +129,11 @@ export function light({ lamps }: Lights, own: Rgb, x: number, y: number, time: T
   return out;
 }
 
+type PaintSpan = (left: number, row: number, size: number, rgb: Rgb, opacity: number) => void;
+
 // Spans in local screen pixels. Both the room renderer and the live
 // game use these same stepped corner shadows and reflected window.
-function glassSpans(width: number, height: number, paint: { (left: number,row: number,size: number,rgb: Rgb,opacity: number): void; (arg0: number,arg1: number,arg2: number,arg3: number[],arg4: number): void; }) {
+function glassSpans(width: number, height: number, paint: PaintSpan) {
   const shadow = [12, 13, 32];
   const sky = [210, 235, 255];
   for (let row = 0; row < height; row++) {
@@ -188,7 +190,10 @@ function reflectedLight({ tv, desk, deskIn }: Lights, pixels: Uint8Array, stride
   streak(55,255,257,0.10,[255,196,119]);
 }
 
-export function relight(lights: Lights, pixels: Uint8Array<ArrayBuffer>, sunlit: Uint8Array, width: number, height: number, above: number, floor: Rgb, time: Time, materials: (string | undefined)[] | null, edge = 0) {
+export function relight(
+  lights: Lights, pixels: Uint8Array<ArrayBuffer>, sunlit: Uint8Array, width: number, height: number, above: number,
+  floor: Rgb, time: Time, materials: (string | undefined)[] | null, edge = 0,
+) {
   const { desk, emitters, globeAt, lampX } = lights;
   const out = new Uint8Array(pixels);
   for (let row = 0; row < height; row++) {
@@ -212,7 +217,8 @@ export function relight(lights: Lights, pixels: Uint8Array<ArrayBuffer>, sunlit:
         lit = [lit[0] * 0.8, lit[1] * 1.07, lit[2] * 1.1];
       }
       // The glass opening is visible as a narrow ellipse under the lip.
-      if (time.glow && !time.unlit && ((y === 50 && x >= 125 + lampX && x <= 131 + lampX) || (y === 51 && x >= 124 + lampX && x <= 132 + lampX))) {
+      const onRim = (y === 50 && x >= 125 + lampX && x <= 131 + lampX) || (y === 51 && x >= 124 + lampX && x <= 132 + lampX);
+      if (time.glow && !time.unlit && onRim) {
         const rim = y === 50 ? [255, 218, 115] : [255, 239, 182];
         lit = lit.map((v, c) => v + (rim[c] - v) * time.glow);
       }

@@ -19,16 +19,25 @@ export function shadowOf(cat: Cat, ground?: number, fade = 22) {
   const [cx, base] = [Math.round(cat.x), Math.round(cat.y)];
   const step = currentStep(cat);
   const feet = step?.feet.filter((paw) => paw !== null);
-  ground ??= (JUMPS.includes(cat.pose) ? cat.ground : undefined) ?? (feet?.length ? Math.max(...feet.map(([, y]) => y)) : base);
+  const lowestPaw = feet?.length ? Math.max(...feet.map(([, y]) => y)) : base;
+  ground ??= (JUMPS.includes(cat.pose) ? cat.ground : undefined) ?? lowestPaw;
   const radius = !step || cat.pose in GAITS ? 13 : cat.pose.endsWith('Angle') ? 10 : 7;
   const alpha = Math.round(70 * clamp(1 - Math.max(0, ground - base) / fade, 0, 1));
   const cells = [];
-  if (alpha > 0) for (let j = 0; j < 3; j++) for (let i = -radius + j; i <= radius - j; i++) cells.push([cx + i, ground + j]);
+  // Three rows, each a pixel shorter at both ends.
+  if (alpha > 0) {
+    for (let j = 0; j < 3; j++) for (let i = -radius + j; i <= radius - j; i++) cells.push([cx + i, ground + j]);
+  }
   return { ground, alpha, cells };
 }
 
 // Paints cats from back to front. `near(x, y)` is how far forward the scene stands at a pixel, as a row of floor.
-export function paintCats(cats: Cat[], near: (x: number, y: number) => number, dab: (x: number, y: number, rgb: Rgb) => void, shade: (x: number, y: number, alpha: number) => void) {
+export function paintCats(
+  cats: Cat[],
+  near: (x: number, y: number) => number,
+  dab: (x: number, y: number, rgb: Rgb) => void,
+  shade: (x: number, y: number, alpha: number) => void,
+) {
   for (const cat of cats.toSorted((a, b) => depthOf(a) - depthOf(b))) {
     const row = depthOf(cat);
     const { ground, alpha, cells } = shadowOf(cat);

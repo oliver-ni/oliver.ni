@@ -233,7 +233,7 @@ export function makePicture(canvas: HTMLCanvasElement, stage: Stage) {
     };
   }
 
-  function drawShadow(cat: Cat, put: { (x: number,y: number,rgb: Rgb,alpha?: number): void; (arg0: number,arg1: number,arg2: number[],arg3: number): void; }) {
+  function drawShadow(cat: Cat, put: (x: number, y: number, rgb: Rgb, alpha?: number) => void) {
     // Walk the shadow up to the base, then leave it on the floor
     // and fade it over the twelve pixels between there and the lip.
     const crossing = cat.pose === 'enter' || cat.pose === 'leave';

@@ -123,7 +123,11 @@ export function* swallowed(cat: Cat, state: Swallow, was: PulledFrom): Plan {
   const flight = 0.5 + Math.hypot(from[0] - mouth()[0], from[1] - mouth()[1]) / 260;
   for (let t = 0; t < flight; t += yield) {
     const u = (t / flight) ** 2, [mx, my] = mouth();
-    toss(from[0] + (mx - from[0]) * u, from[1] + (my - from[1]) * u - Math.sin(u * Math.PI) * 8, 1 - 0.8 * u ** 2, Math.floor(t * 9) * away, fur);
+    const x = from[0] + (mx - from[0]) * u;
+    const y = from[1] + (my - from[1]) * u - Math.sin(u * Math.PI) * 8;
+    const size = 1 - 0.8 * u ** 2;
+    const turns = Math.floor(t * 9) * away;
+    toss(x, y, size, turns, fur);
   }
   const [x, y] = [cat.x, cat.y];
   whereaboutsOf(cat).carriedBy({ kind: 'swallowed', holds: () => [x, y, y] });
@@ -135,7 +139,11 @@ export function* swallowed(cat: Cat, state: Swallow, was: PulledFrom): Plan {
   const mid = middle(cat, 'leap', 4), to = [landing[0] + mid[0], landing[1] + mid[1]];
   for (let t = 0; t < 0.75; t += yield) {
     const u = t / 0.75;
-    toss(mx + (to[0] - mx) * u, my + (to[1] - my) * u - 4 * u * (1 - u) * 22, Math.min(1, 0.3 + u * 2), u > 0.8 ? 0 : Math.floor(u * 10) * cat.facing);
+    const x = mx + (to[0] - mx) * u;
+    const y = my + (to[1] - my) * u - 4 * u * (1 - u) * 22;
+    const size = Math.min(1, 0.3 + u * 2);
+    const turns = u > 0.8 ? 0 : Math.floor(u * 10) * cat.facing;
+    toss(x, y, size, turns);
   }
   whereaboutsOf(cat).setDown();
   setAt(cat, landing[0], landing[1]);

@@ -104,7 +104,7 @@ export function* face(cat: Cat, dx: number, hurried = false, dy = 0): Plan {
   // Show her back if the next steps lead deeper into the room.
   yield* pivot(cat, dy < -2 ? 'turnBack' : 'turnFront', backwards, hurried);
   cat.snapTo(facing);
-    cat.show('stand', 0);
+  cat.show('stand', 0);
 }
 
 // Planted paws move back `stride` pixels per frame, so the body has to move forward by the same amount, and only
@@ -121,7 +121,8 @@ export const GAITS: Record<Gait, Pace> = {
 const DEPTH = 9;
 
 // Whether the other cat is standing where this one would be.
-export const inside = ({ other }: Cat, [x, y]: Point) => !!other && !other.perch && Math.abs(other.x - x) < 28 && Math.abs(other.y - y) < DEPTH - 2;
+export const inside = ({ other }: Cat, [x, y]: Point) =>
+  !!other && !other.perch && Math.abs(other.x - x) < 28 && Math.abs(other.y - y) < DEPTH - 2;
 
 export const floored = (cat: Cat) => !cat.perch && !cat.claims.length;
 
@@ -151,7 +152,8 @@ export function soles(cat: Cat) {
   const step = currentStep(cat);
   if (step) return step.feet.filter(Boolean).flatMap((paw) => paw ? [[paw[0] - 1, paw[1]], paw, [paw[0] + 1, paw[1]]] : []);
   if (!floored(cat)) return [];
-  return drawing(cat).filter(([, y]: Cell) => y === HEIGHT - 1).map(([x]: Cell) => [Math.round(cat.x) + (x - CENTRE) * cat.facing, Math.round(cat.y)]);
+  const lowest = drawing(cat).filter(([, y]: Cell) => y === HEIGHT - 1);
+  return lowest.map(([x]: Cell) => [Math.round(cat.x) + (x - CENTRE) * cat.facing, Math.round(cat.y)]);
 }
 
 // Clockwise from screen right. A diagonal covers three columns for two
@@ -295,7 +297,10 @@ function* strideTo(cat: Cat, goal: Goal, gait: Gait, precise: boolean, view: num
     const pose = gaitPose(gait, view);
     const drawings = posesFor(cat.coat)[pose];
     // Start the run on the hind contact, past the tucked suspension. Changing view keeps her place in the cycle.
-    if (!n) phase = moving && walking(cat.pose) ? (cat.frame + 1) / posesFor(cat.coat)[cat.pose].length : (fast ? 1 : 0) / drawings.length;
+    if (!n) {
+      const carriesOn = moving && walking(cat.pose);
+      phase = carriesOn ? (cat.frame + 1) / posesFor(cat.coat)[cat.pose].length : (fast ? 1 : 0) / drawings.length;
+    }
     const i = Math.round(phase * drawings.length) % drawings.length;
     phase = (i + 1) / drawings.length;
     const facing = facingOf(view);
@@ -307,11 +312,15 @@ function* strideTo(cat: Cat, goal: Goal, gait: Gait, precise: boolean, view: num
     travelled += step;
     if (step === distance) setAt(cat, cat.x + dx, cat.y + dy);
     else {
-      const x = clamp(cat.x + Math.cos(bearing) * step, Math.min(cat.x, gx, floor.left), Math.max(cat.x, gx, floor.right));
-      const y = clamp(cat.y + Math.sin(bearing) * step / FLOOR_SCALE, Math.min(cat.y, gy, floor.top), Math.max(cat.y, gy, floor.bottom));
-      setAt(cat, x, y);
+      const x = cat.x + Math.cos(bearing) * step;
+      const y = cat.y + Math.sin(bearing) * step / FLOOR_SCALE;
+      // Kept on the floor, unless she starts or ends off it.
+      setAt(cat,
+        clamp(x, Math.min(cat.x, gx, floor.left), Math.max(cat.x, gx, floor.right)),
+        clamp(y, Math.min(cat.y, gy, floor.top), Math.max(cat.y, gy, floor.bottom)));
     }
-    previous = { ...plantStep(drawings[i], Math.round(cat.x), Math.round(cat.y), facing, previous, leanOf(bearing, view) * facing), view };
+    const lean = leanOf(bearing, view) * facing;
+    previous = { ...plantStep(drawings[i], Math.round(cat.x), Math.round(cat.y), facing, previous, lean), view };
     cat.stride(gait, view, i, bearing, previous);
     // The views cover different amounts of floor per drawing. Run through the shorter ones faster, so she doesn't
     // slow down in the middle of a curve.
@@ -362,7 +371,10 @@ export function middle(cat: Cat, pose: PoseName, frame: number) {
 
 // `quick` skips most of the look before the jump, for the next hop in a row, and `passing` springs straight off the landing.
 // `landing` is the spot she lands on, or null for the floor; left out, she stays on whatever she's on.
-export function* jump(cat: Cat, [x, y]: Point, quick = false, passing = false, landing: SpotName | null = cat.perch, over: Over | null = null): Plan {
+export function* jump(
+  cat: Cat, [x, y]: Point, quick = false, passing = false,
+  landing: SpotName | null = cat.perch, over: Over | null = null,
+): Plan {
   const { places } = cat.scene;
   const shadowed = !cat.perch || !landing || landing === cat.perch;
   whereaboutsOf(cat).leap(landing, over);
@@ -447,7 +459,12 @@ const stopShort = (to: number, by: number) => (from: number, landing: number) =>
 const partWay = (share: number) => (from: number, landing: number) => from + (landing - from) * share;
 /** How high a jump has her, given the rows she leaves and lands on. */
 type Height = (from: number, landing: number) => number;
-type DepthClip = { gather: number[][]; push: number[][]; air: [drawing: number, share: number, height: Height][]; land: number[][] };
+type DepthClip = {
+  gather: number[][];
+  push: number[][];
+  air: [drawing: number, share: number, height: Height][];
+  land: number[][];
+};
 const DEPTH_CLIPS: Record<string, DepthClip> = {
   hopAway: {
     gather: [],
@@ -572,7 +589,10 @@ export function* hop(cat: Cat, to: SpotName | null, quick = false, passing = fal
 }
 
 // Whether the other cat is there already, or on its way.
-export const crowded = ({ other }: Cat, [x, y]: Point) => !!other && floored(other) && [[other.x, other.y], other.act.going].some((at) => at && Math.abs(at[0] - x) < 34 && Math.abs(at[1] - y) < DEPTH);
+export function crowded({ other }: Cat, [x, y]: Point) {
+  if (!other || !floored(other)) return false;
+  return [[other.x, other.y], other.act.going].some((at) => at && Math.abs(at[0] - x) < 34 && Math.abs(at[1] - y) < DEPTH);
+}
 
 // Leave room for a few strides, including trips across the depth of the floor.
 export function spot(cat: Cat): Point {
@@ -619,7 +639,8 @@ export function* go(cat: Cat, to: SpotName | null): Plan<boolean> {
   let quick = false;
   for (const name of falling) {
     // Wait for the other cat to clear the landing.
-    for (let n = 0; !name && n < 20 && inside(cat, spotOf(places, descent(places, cat.perch).at(-1)!).foot!); n++) yield* hold(cat, 'stand', 0.3);
+    const below = () => spotOf(places, descent(places, cat.perch).at(-1)!).foot!;
+    for (let n = 0; !name && n < 20 && inside(cat, below()); n++) yield* hold(cat, 'stand', 0.3);
     // A spot with a hop of its own leaps and lands her itself.
     const own = spotOf(places, cat.perch!).hop;
     if (own) yield* own(cat, false);
@@ -646,7 +667,9 @@ export function* go(cat: Cat, to: SpotName | null): Plan<boolean> {
 
 // One tick per drawing in a hurry, two otherwise. Count from each
 // contact so rounding at 24 Hz cannot skip a planted foot.
-export function* pivot(cat: Cat, pose: PoseName, backwards: boolean, hurried = false, count = posesFor(cat.coat)[pose].length): Plan {
+export function* pivot(
+  cat: Cat, pose: PoseName, backwards: boolean, hurried = false, count = posesFor(cat.coat)[pose].length,
+): Plan {
   const duration = (hurried ? 1 : 2) / FPS;
   const flipped = cat.facing < 0;
   for (let i = 0; i < count; i++) {

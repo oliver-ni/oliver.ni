@@ -184,14 +184,17 @@ function tickGadgets({ room }: Home, roomState: RoomState, dt: number) {
   }
 }
 
-// Arrows light under a paw, a finger or a held key, and stay lit for a moment after it leaves.
 // How long an arrow stays lit after it's let go, in seconds.
 const LIT = 0.12;
 
+// Arrows light under a paw, a finger or a held key, and stay lit for a moment after it leaves.
 function pressPad({ room }: Home, cats: Cat[], roomState: RoomState, { held, tapped }: Presses, dt: number) {
   const panels = (spots: number[][]) => spots.map(([x, y]) => panelAt(x - room.tvIn, y));
   const down = panels([...cats.flatMap(soles), ...held]), struck = panels(tapped);
-  roomState.pad = litArrows.map((arrow, i) => down.includes(arrow) ? LIT : Math.max(0, (struck.includes(arrow) ? LIT : roomState.pad[i]) - dt));
+  roomState.pad = litArrows.map((arrow, i) => {
+    if (down.includes(arrow)) return LIT;
+    return Math.max(0, (struck.includes(arrow) ? LIT : roomState.pad[i]) - dt);
+  });
 }
 
 // Time passes on the monitor and the pad even while the cats hold still.

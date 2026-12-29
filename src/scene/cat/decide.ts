@@ -22,7 +22,8 @@ function pickPrank({ room }: Cat['scene'], roomState: RoomState): Act | undefine
     [spoil, !!room.printer && roomState.printer.kind === 'fine'],
     [nibble, !!room.extras && wholeLeaves(roomState).length > 0],
   ];
-  const showing = roomState.nextPrank > 0 ? [] : possible.filter(([act, can]) => can && act !== roomState.lastPrank).map(([act]) => act);
+  const showing = roomState.nextPrank > 0 ? []
+    : possible.filter(([act, can]) => can && act !== roomState.lastPrank).map(([act]) => act);
   return showing[Math.floor(Math.random() * showing.length)];
 }
 

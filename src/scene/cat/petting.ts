@@ -43,7 +43,11 @@ const HEART_INKS: Record<string, Rgb> = {
   r: [204, 56, 77], '#': [246, 83, 101], o: [255, 156, 148], w: [255, 236, 210],
 };
 type HeartCell = [x: number, y: number, rgb: Rgb];
-const heartArt = (art: string[]) => art.flatMap((row, y) => [...row].flatMap((key, x): HeartCell[] => key === '.' ? [] : [[x - (row.length >> 1), y - (art.length >> 1), HEART_INKS[key]]]));
+// The pixels of a drawn heart, measured from its middle.
+const heartArt = (art: string[]) => art.flatMap((row, y) => [...row].flatMap((key, x): HeartCell[] => {
+  if (key === '.') return [];
+  return [[x - (row.length >> 1), y - (art.length >> 1), HEART_INKS[key]]];
+}));
 const HEARTS = {
   small: heartArt(['o.#', '##r', '.r.']),
   full: heartArt(['.o.#.', '#w###', '####r', '.##r.', '..r..']),
