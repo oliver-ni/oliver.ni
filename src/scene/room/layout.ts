@@ -163,11 +163,11 @@ export const homeOf = (name: RoomName) => HOMES[name];
 
 export const favourite = (cat: Cat, names: SpotName[]) => names.find((name) => cat.perch === name || open(cat, name));
 
-// The right dock clears the plant's shadow. In cosy, leave two more
+// Beside the plant, the dock stands against the wall. In cosy, leave two more
 // rows for the chair's casters. Allow for the stalking tail in small.
 export function cleaningRoute({ room, small }: Home): Route {
   const route = { lane: 113, front: 122, left: 95 + room.tvIn, lookout: [134, 124] as Point };
-  if (room.extras) return { ...route, dock: [290 + room.plantIn!, 110], pickup: 228, bend: 162 };
+  if (room.extras) return { ...route, dock: [307 + room.plantIn!, 88], pickup: 228, bend: 162 };
   const home = room.shown[1] - 17;
   if (room.desk) return { ...route, dock: [home, 112], pickup: 184 };
   // On a short rug the first cat steps back, away from the second cat.
