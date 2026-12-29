@@ -85,11 +85,11 @@ export function makePicture(canvas: HTMLCanvasElement, stage: Stage) {
 
   // These are real photos, so they sit under the canvas at full resolution and the cats still pass in front.
   function showPhoto(screen: Screen, showing: boolean) {
-    if (showing && !photo.children.length && photosSoon(screen, roomState().calm)) {
+    if (showing && !photo.children.length && photosSoon(screen)) {
       const src = (name: string) => `/home/crab/${name}.webp`;
       photo.append(...photos.map(([name]) => Object.assign(new Image(), { src: src(name), alt: '' })));
     }
-    const up = showing ? photoAt(screen, roomState().calm) : null;
+    const up = showing ? photoAt(screen) : null;
     photo.hidden = !up;
     if (!up) return;
     for (const [i, image] of ([...photo.children] as HTMLElement[]).entries()) image.style.opacity = String(i === up.index ? up.opacity : 0);
@@ -100,15 +100,15 @@ export function makePicture(canvas: HTMLCanvasElement, stage: Stage) {
     if (!link) return;
     const { roomState } = stage.show;
     const showing = !!home().room.desk && roomState.monitor.kind === 'slideshow';
-    const { screen, calm } = roomState;
+    const { screen } = roomState;
     link.hidden = !showing;
     showPhoto(screen, showing);
     if (!showing) return;
-    const [label, href] = linkAt(screen, calm);
+    const [label, href] = linkAt(screen);
     if (link.href !== href) [link.href, link.ariaLabel] = [href, `On the monitor: ${label} (opens in a new tab)`];
     for (const each of [link, photo]) each.style.setProperty('--desk-in', String(home().room.deskIn));
     // It lights itself, so it keeps its own colours at night.
-    for (const [x, y, rgb] of wallpaper(screen, calm)) plot(x + home().room.deskIn, y, rgb);
+    for (const [x, y, rgb] of wallpaper(screen)) plot(x + home().room.deskIn, y, rgb);
   }
 
   function drawTricks() {
@@ -303,7 +303,7 @@ export function makePicture(canvas: HTMLCanvasElement, stage: Stage) {
     layers.splice(front < 0 ? layers.length : front, 0, 'matic');
     // Draw the wisps over the seat but under anyone crossing in front.
     let mistPending = home().room.printer;
-    const mist = () => wisps(image, EDGE, roomState().calm ? 0 : roomState().age, frame.glow);
+    const mist = () => wisps(image, EDGE, roomState().age, frame.glow);
     for (const body of layers) {
       // Matic never goes behind the table.
       const row = body === 'matic' ? TABLE_DEPTH : depthBy(matic, body);

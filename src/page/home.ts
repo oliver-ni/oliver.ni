@@ -49,6 +49,18 @@ if (params.has('play')) {
 document.querySelector('#octopus')!.addEventListener('click', () => cats.gulp());
 document.querySelector('#lamp')!.addEventListener('click', () => cats.switchLamp());
 
+// The room stays stopped across visits until it's started again.
+const pause = document.querySelector<HTMLElement>('#pause')!;
+// Hidden in the page itself, so it isn't a dead button without this script.
+pause.hidden = false;
+function setPaused(paused: boolean) {
+  cats.pause(paused);
+  pause.setAttribute('aria-pressed', String(paused));
+  try { localStorage.setItem('paused', String(paused)); } catch {}
+}
+try { if (localStorage.getItem('paused') === 'true') setPaused(true); } catch {}
+pause.addEventListener('click', () => setPaused(!cats.paused));
+
 if (import.meta.env.DEV) {
   const { startDebug } = await import('../dev/debug.ts');
   startDebug({ cats, backdrop, relight: lightNow });
