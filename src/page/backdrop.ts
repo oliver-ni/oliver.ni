@@ -1,6 +1,6 @@
 // The room behind the cats: a picture for each lighting, cross-faded as the day goes on.
 import type { Phase } from './daylight.ts';
-import { LIGHTINGS, ROOM_NAMES, TV_URL, roomNow, roomUrl, shownAt } from './rooms.ts';
+import { LIGHTINGS, TV_URL, roomNow, roomUrl, shownAt } from './rooms.ts';
 import type { Lighting, RoomName } from './rooms.ts';
 
 // The TV has a different chart on each visit. `?chart=` picks one, for checking it.
@@ -23,25 +23,28 @@ export type Backdrop = ReturnType<typeof makeBackdrop>;
 /** Puts the room's pictures before `moving`, the canvas with the cats, and shows the ones for `first`. */
 export function makeBackdrop(moving: HTMLCanvasElement, first: Phase, chosenChart: string | null) {
   const screens = Object.assign(new Image(), { src: TV_URL });
-  const shownFirst = shownAt(first);
+  let shown: Lighting[] = [];
   let chart = chosenChart === null ? nextChart() : Number(chosenChart);
 
   // Each is a canvas, so the browser scales it exactly like the one with the cats.
   function makePicture(lighting: Lighting, row: number) {
     const canvas = Object.assign(document.createElement('canvas'), { ...ROOM, className: 'room' });
     if (lighting === 'dark') canvas.id = 'dark';
-    // The image for each window size. The rest load once the page has, so crossing a breakpoint never waits.
+    // The image for each window size, loaded only when it's needed: OCF limits how fast the site can be asked for files.
     const images: Partial<Record<RoomName, HTMLImageElement>> = {};
     const load = (room: RoomName) => images[room] ??= Object.assign(new Image(), {
       onload: paint,
-      fetchPriority: room === roomNow() && shownFirst.some((time) => time === lighting) ? 'high' : 'low',
+      // Tried again the next time the room is lit, but not at once: `?play` lights it every frame.
+      onerror: () => setTimeout(() => { delete images[room]; }, 30_000),
+      fetchPriority: lighting === 'dark' ? 'low' : 'high',
       src: roomUrl(room, lighting),
     });
     function paint() {
+      if (!shown.includes(lighting)) return;
       const room = roomNow(), image = load(room);
-      if (!image.naturalWidth) return;
       const context = canvas.getContext('2d')!;
       context.clearRect(0, 0, ROOM.width, ROOM.height);
+      if (!image.naturalWidth) return;
       context.drawImage(image, 0, 0, ROOM.width, ROOM.height);
       if (!screens.naturalWidth) return;
       const left = TV.left + (TV.shift[room] ?? 0);
@@ -54,21 +57,26 @@ export function makeBackdrop(moving: HTMLCanvasElement, first: Phase, chosenChar
   }
   const pictures = LIGHTINGS.map(makePicture);
 
-  function show({ from, to, mix }: Phase) {
+  function show(phase: Phase) {
+    const { from, to, mix } = phase;
+    const before = shown, times = shownAt(phase);
+    // The lamp can be switched off at any moment of the night.
+    shown = times.includes('night') ? [...times, 'dark'] : times;
     for (const { lighting, canvas } of pictures) {
       // The dark room is shown by the lamp, not the time of day.
       if (lighting === 'dark') continue;
       canvas.style.zIndex = lighting === to && to !== from ? '1' : '0';
       canvas.style.opacity = String(lighting === from ? 1 : lighting === to ? mix : 0);
     }
+    for (const picture of pictures) {
+      if (!shown.includes(picture.lighting)) continue;
+      if (before.includes(picture.lighting)) picture.load(roomNow());
+      else picture.paint();
+    }
   }
   const repaint = () => { for (const picture of pictures) picture.paint(); };
 
   show(first);
-  for (const picture of pictures) if (shownFirst.some((time) => time === picture.lighting)) picture.load(roomNow());
-  addEventListener('load', () => {
-    for (const room of [roomNow(), ...ROOM_NAMES]) for (const picture of pictures) picture.load(room);
-  });
 
   return {
     show,
