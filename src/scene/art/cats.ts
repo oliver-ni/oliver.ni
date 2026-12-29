@@ -1,7 +1,8 @@
 // @ts-nocheck: hand-drawn art and the code that assembles it; its exports are typed, its insides are not checked yet.
 // Stamps face right except when turning. Layers are placed relative to the landing point:
 // x is measured to the right, height counts rows up from the ground (feet = 1).
-import type { Point } from './types.ts';
+import type { Point } from '../types.ts';
+
 export const WIDTH = 57, HEIGHT = 42, CENTRE = 28;
 
 /** A coat's colours, by the letter each is drawn with. */
@@ -13,7 +14,6 @@ export type Drawing = Cell[];
 /** The frames of every pose, by name. The names come from the table `makePoses` returns. */
 export type PoseName = keyof ReturnType<typeof makePoses>;
 export type Poses = Record<PoseName, Drawing[]>;
-
 
 export const coats: Record<'tabby' | 'gray', Coat> = {
   tabby: {

@@ -1,9 +1,9 @@
 // Everyday things the apartment's cats do at its furniture: naps, perches, watching, the tree and the sofa.
-import { basketFrames, basketStep, coats, shared } from './cats.ts';
-import { approachCouch, favourite } from './home.ts';
-import { beside, loaf } from './life.ts';
+import { basketFrames, basketStep, coats, shared } from '../art/cats.ts';
 import { between, crowded, depthJump, face, floored, FPS, go, groom, hold, hop, open, play, seated, setAt, sit, spot, walk } from './moves.ts';
-import type { Cat, Cuddle, Nest, Plan, Sky } from './types.ts';
+import { beside, loaf } from './social.ts';
+import { approachCouch, favourite } from '../room/layout.ts';
+import type { Cat, Cuddle, Nest, Plan, Sky } from '../types.ts';
 
 // Sharing the basket is one thing the pair is in together: who climbed in, whether the sleeper has stirred, the
 // drawing of the two of them, and who has since been taken out of it.

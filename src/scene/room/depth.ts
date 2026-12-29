@@ -1,10 +1,10 @@
 // How far forward each pixel of a room stands, from scripts/build.ts: the row of floor under it, or 0 for the floor and walls.
+import type { RoomName } from './light.ts';
 import wide from './near/wide.ts';
 import full from './near/full.ts';
 import cosy from './near/cosy.ts';
 import snug from './near/snug.ts';
 import small from './near/small.ts';
-import type { RoomName } from './light.ts';
 
 // Each is stored as runs: how many pixels, then the row they stand at.
 const packed: Record<RoomName, number[]> = { wide, full, cosy, snug, small };

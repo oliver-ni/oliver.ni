@@ -1,6 +1,7 @@
 // @ts-nocheck: hand-drawn art and the code that assembles it; its exports are typed, its insides are not checked yet.
 // The table is sketched five columns left of its place in the room.
-import type { Rgb } from './types.ts';
+import type { Rgb } from '../types.ts';
+
 export const TABLE_X = 5, TABLE_DEPTH = 106;
 
 // Opacity from the first thread above the cup or ember to the fading tip.

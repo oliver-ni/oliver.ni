@@ -1,12 +1,12 @@
-import { leafArt } from './leaves.ts';
+import { leafArt } from '../art/leaves.ts';
+import { descent, face, FPS, hold, open, walk } from '../cat/moves.ts';
+import type { Route } from '../matic/trip.ts';
+import { plushHop } from '../octopus/hop.ts';
+import { nearOf } from './depth.ts';
 import { LAMP_IN, lightsOf, PRINTER_X, ROOMS } from './light.ts';
 import type { Room, RoomName } from './light.ts';
-import type { Route } from './matic.ts';
-import { descent, face, FPS, hold, open, walk } from './moves.ts';
-import { nearOf } from './near.ts';
-import { plushHop } from './octopus.ts';
 import { drum } from './overlays.ts';
-import type { Cat, Gait, Plan, Point, Spot, SpotName, Spots } from './types.ts';
+import type { Cat, Gait, Plan, Point, Spot, SpotName, Spots } from '../types.ts';
 
 const FLOOR = { left: 106, right: 265, top: 110, bottom: 124 };
 // Places off the floor, and the place each one is reached from. `at` is where a cat there is drawn and `depth` is the row

@@ -1,8 +1,8 @@
 // @ts-nocheck: hand-drawn art and the code that assembles it; its exports are typed, its insides are not checked yet.
+import { coats, HEIGHT, posesFor, shared, WIDTH } from '../src/scene/art/cats.ts';
+import type { Rgb } from '../src/scene/types.ts';
 import { writeFileSync } from 'node:fs';
 import { encodePng } from './png.ts';
-import { WIDTH, HEIGHT, coats, posesFor, shared } from '../src/scene/cats.ts';
-import type { Rgb } from '../src/scene/types.ts';
 
 // Labels use a small 3 x 5 alphabet so the sheet builds with just Node.
 const glyphs = {

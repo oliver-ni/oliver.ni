@@ -1,7 +1,7 @@
 // The homepage: the room, the cats in it, the bulletin board and the window, all lit for the time of day.
-import { times } from '../scene/light.ts';
+import { times } from '../scene/room/light.ts';
+import { startBoard, startWindow } from '../scene/room/wall.ts';
 import { startCats } from '../scene/stage.ts';
-import { startBoard, startWindow } from '../scene/wall.ts';
 import { makeBackdrop } from './backdrop.ts';
 import { colorPage, params, phaseAt, phaseNow, sunNow } from './daylight.ts';
 import type { Sun } from './daylight.ts';

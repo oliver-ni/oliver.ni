@@ -1,10 +1,10 @@
-import { changesOf } from './body.ts';
-import { CENTRE, HEIGHT, posesFor } from './cats.ts';
-import { eased, groom, LANDING, middle, setAt } from './moves.ts';
-import { leaveNest, nestOf } from './habits.ts';
-import { shapeOf } from './octopus.ts';
-import { resting } from './gadgets.ts';
-import type { Cat, Plan, Point, Rgb, Sky, Swallow } from './types.ts';
+import { CENTRE, HEIGHT, posesFor } from '../art/cats.ts';
+import { shapeOf } from '../art/octopus.ts';
+import { changesOf } from '../cat/body.ts';
+import { leaveNest, nestOf } from '../cat/furniture.ts';
+import { eased, groom, LANDING, middle, setAt } from '../cat/moves.ts';
+import { resting } from '../room/gadgets.ts';
+import type { Cat, Plan, Point, Rgb, Sky, Swallow } from '../types.ts';
 
 // The octopus on the sofa, when it's clicked, inhales both cats, a cheek filling up with each one, then spits them out.
 // Each step changes the swallow, which the picture reads.

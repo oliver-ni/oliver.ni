@@ -8,11 +8,10 @@
 //            `approach` and `hop`, her own way there.
 //   blocked  optional, says whether the other cat is in the way of a route.
 //   detour   optional, moves the row she's walking to around something.
-import type { PoseName } from './cats.ts';
+import { anchors, CENTRE, coats, HEIGHT, plantStep, posesFor, wideFor } from '../art/cats.ts';
+import type { Cell, PoseName } from '../art/cats.ts';
 import { changesOf, facingOf, gaitPose, views } from './body.ts';
-import { HEIGHT, CENTRE, plantStep, anchors, coats, posesFor, wideFor } from './cats.ts';
-import type { Cell } from './cats.ts';
-import type { Cat, Gait, Over, Plan, Point, Spot, SpotName, Spots } from './types.ts';
+import type { Cat, Gait, Over, Plan, Point, Spot, SpotName, Spots } from '../types.ts';
 
 export const FPS = 24;
 

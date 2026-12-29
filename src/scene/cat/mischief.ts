@@ -1,10 +1,10 @@
 // The cats' mischief: unplugging the computer, the lamp, the 3D print, the plant's leaves and the dance pad.
-import { posesFor } from './cats.ts';
-import { knockable, knockOff, smackOff, tangle, unknocked } from './gadgets.ts';
-import { favourite } from './home.ts';
+import { posesFor } from '../art/cats.ts';
 import { between, crowded, face, go, hold, jump, pivot, play, seated, setAt, sit, spot, walk } from './moves.ts';
-import { wholeLeaves } from './plant.ts';
-import type { Cat, Plan, Point, Sky } from './types.ts';
+import { knockable, knockOff, smackOff, tangle, unknocked } from '../room/gadgets.ts';
+import { favourite } from '../room/layout.ts';
+import { wholeLeaves } from '../room/plant.ts';
+import type { Cat, Plan, Point, Sky } from '../types.ts';
 
 // Seconds between tricks.
 const PRANKS: Point = [150, 400], DANCES: Point = [120, 260];

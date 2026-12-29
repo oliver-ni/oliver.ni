@@ -1,11 +1,11 @@
 // What a visitor can do with a mouse, finger or keyboard: pet a cat, poke the octopus and light the dance pad.
-import { CENTRE, HEIGHT } from './cats.ts';
-import { sharedNest, squashOf } from './habits.ts';
-import { drawing } from './moves.ts';
-import { seatedOn } from './matic.ts';
-import { plushFrames } from './octopus.ts';
-import { panelAt } from './overlays.ts';
+import { CENTRE, HEIGHT } from './art/cats.ts';
+import { plushFrames } from './art/octopus.ts';
+import { sharedNest, squashOf } from './cat/furniture.ts';
+import { drawing } from './cat/moves.ts';
+import { seatedOn } from './matic/state.ts';
 import { EDGE, MARGIN } from './picture.ts';
+import { panelAt } from './room/overlays.ts';
 import type { Stage } from './stage.ts';
 import type { Cat, Point, Presses } from './types.ts';
 

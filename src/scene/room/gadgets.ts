@@ -1,6 +1,6 @@
 // What the room's gadgets are up to. Each is one value of one kind, and the functions here are the only ways it
 // changes: each takes the kinds it can start from and returns the next.
-import type { Lamp, Monitor, Octopus, Printer, SteadyLamp } from './types.ts';
+import type { Lamp, Monitor, Octopus, Printer, SteadyLamp } from '../types.ts';
 
 // ── The monitor shows its slideshow, plays the birds, or has been smacked off ───────────────────────────────────
 

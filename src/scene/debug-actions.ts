@@ -1,16 +1,16 @@
 // The Debug panel's buttons: each sets the room up for one act and has a cat do it straight away.
-import { placeAt } from './body.ts';
-import { fine, playBirds, resting, slideshow, unknocked } from './gadgets.ts';
-import { rest, snuggle, sprawl, squashOctopus, wake, zoomies } from './habits.ts';
-import { chase, greet, loaf } from './life.ts';
-import { inspect, litter } from './litter.ts';
-import { live } from './mind.ts';
-import { between, clamp, go, groom, hold, setAt, sit } from './moves.ts';
-import { drum } from './overlays.ts';
-import { freshLeaves, wholeLeaves } from './plant.ts';
-import { birds, dance, flick, nibble, spoil, unplug } from './tricks.ts';
-import type { Home } from './home.ts';
-import type { Matic } from './matic.ts';
+import { placeAt } from './cat/body.ts';
+import { live } from './cat/decide.ts';
+import { rest, snuggle, sprawl, squashOctopus, wake, zoomies } from './cat/furniture.ts';
+import { inspect, litter } from './cat/litter-robot.ts';
+import { birds, dance, flick, nibble, spoil, unplug } from './cat/mischief.ts';
+import { between, clamp, go, groom, hold, sit } from './cat/moves.ts';
+import { chase, greet, loaf } from './cat/social.ts';
+import type { Matic } from './matic/matic.ts';
+import { fine, playBirds, resting, slideshow, unknocked } from './room/gadgets.ts';
+import type { Home } from './room/layout.ts';
+import { drum } from './room/overlays.ts';
+import { freshLeaves, wholeLeaves } from './room/plant.ts';
 import type { Cat, Plan, Sky, SpotName } from './types.ts';
 
 const settle = (place: SpotName, how: (cat: Cat) => Plan<unknown>) => function* (cat: Cat): Plan { if (yield* go(cat, place)) yield* how(cat); };

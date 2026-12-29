@@ -1,12 +1,12 @@
 // What an apartment cat decides to do next, and the loop that has her do it.
-import { birdsLeft, knockable } from './gadgets.ts';
-import { explore, lounge, nap, perch, snuggle, squashOctopus, wash, zoomies } from './habits.ts';
-import { chase, greet, makeRoom } from './life.ts';
-import { inspect, litter } from './litter.ts';
+import { explore, lounge, nap, perch, snuggle, squashOctopus, wash, zoomies } from './furniture.ts';
+import { inspect, litter } from './litter-robot.ts';
+import { birds, dance, flick, nibble, spoil, unplug } from './mischief.ts';
 import { between, hold, open } from './moves.ts';
-import { wholeLeaves } from './plant.ts';
-import { birds, dance, flick, nibble, spoil, unplug } from './tricks.ts';
-import type { Act, Cat, Plan, Sky } from './types.ts';
+import { chase, greet, makeRoom } from './social.ts';
+import { birdsLeft, knockable } from '../room/gadgets.ts';
+import { wholeLeaves } from '../room/plant.ts';
+import type { Act, Cat, Plan, Sky } from '../types.ts';
 
 const PRANKS: Act[] = [unplug, flick, spoil, nibble];
 

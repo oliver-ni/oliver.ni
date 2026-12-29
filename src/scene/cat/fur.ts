@@ -1,8 +1,8 @@
 // The colour of a cat's fur and outline under the room's light.
-import { coats, HEIGHT } from './cats.ts';
+import { coats, HEIGHT } from '../art/cats.ts';
 import { clamp } from './moves.ts';
-import type { Time } from './light.ts';
-import type { Rgb } from './types.ts';
+import type { Time } from '../room/light.ts';
+import type { Rgb } from '../types.ts';
 
 const SHADED = [0.73, 0.73, 0.8];
 // The night's deeper darks would hide the cats' dark fur and the wisps.

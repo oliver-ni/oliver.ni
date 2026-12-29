@@ -1,10 +1,10 @@
 // The litter robot: a cat's visit, and the drum's light while it cleans.
+import { coats, posesFor, rimLift } from '../art/cats.ts';
+import type { PoseName } from '../art/cats.ts';
 import { changesOf } from './body.ts';
-import type { PoseName } from './cats.ts';
-import { coats, posesFor, rimLift } from './cats.ts';
 import { between, crowded, face, FPS, go, hold, play, setAt, spot, startle, walk } from './moves.ts';
-import { drum, odorDuration } from './overlays.ts';
-import type { Cat, Plan, Point, Sky } from './types.ts';
+import { drum, odorDuration } from '../room/overlays.ts';
+import type { Cat, Plan, Point, Sky } from '../types.ts';
 
 const LITTER: Point = [drum.x, 110], RIM: Point = [drum.x - 15, 100];
 // Drawing durations in 24 Hz ticks. Linger at the sniff, then spend

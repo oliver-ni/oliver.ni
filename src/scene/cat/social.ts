@@ -1,8 +1,8 @@
-// What cats do on their own or with each other, in any scene. See moves.mjs for what a scene is.
-import type { PoseName } from './cats.ts';
+// What cats do on their own or with each other, in any scene. See moves.ts for what a scene is.
+import type { PoseName } from '../art/cats.ts';
 import { chasing, greeting } from './body.ts';
 import { between, clamp, face, go, groom, hold, inside, jump, play, setAt, sit, startle, walk } from './moves.ts';
-import type { Cat, Plan, Point } from './types.ts';
+import type { Cat, Plan, Point } from '../types.ts';
 
 // Settles from sitting or standing into a pose, holds it, and gets up again.
 export function* loaf(cat: Cat, seconds: number): Plan {

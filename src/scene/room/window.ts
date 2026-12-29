@@ -1,7 +1,8 @@
 // @ts-nocheck: hand-drawn art and the code that assembles it; its exports are typed, its insides are not checked yet.
-import type { Dab } from './types.ts';
 // The frame, sill, and their shadow fit x=142..222 and y=12..62.
 // Each preset is already lit. Composite the room and pets in front.
+import type { Dab } from '../types.ts';
+
 const palettes = {
   morning: {
     wall: 'fff6ee',

@@ -1,6 +1,7 @@
 // Each time of day tints the scene: `tint` multiplies, `shade` fills the darker tones,
 // `sun` colours the window light on the floor (null when there is none), `glow` scales the lamps.
-import type { Rgb } from './types.ts';
+import type { Rgb } from '../types.ts';
+
 /** How one time of day lights the room. */
 export type Time = { tint: Rgb; shade: Rgb; sun: Rgb | null; glow: number; rich?: number; unlit?: boolean };
 const night: Time = { tint: [0.44, 0.35, 0.42], shade: [10, 9, 22], sun: null, glow: 1, rich: 1 };

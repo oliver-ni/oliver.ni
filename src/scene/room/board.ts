@@ -1,4 +1,4 @@
-import type { Dab } from './types.ts';
+import type { Dab } from '../types.ts';
 
 // Local scene cells. The last column and row include the wall shadow.
 // Offset the cells to the wall position before calling light().

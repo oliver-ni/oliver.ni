@@ -1,10 +1,10 @@
 // The Debug panel, in `npm run dev` only. It shows the scene's own values and calls the scene's own operations.
+import type { MaticState } from '../scene/matic/state.ts';
+import type { Cats } from '../scene/stage.ts';
+import type { Cat } from '../scene/types.ts';
 import './debug.css';
 import { params, sunNow } from '../page/daylight.ts';
 import type { Backdrop } from '../page/backdrop.ts';
-import type { MaticState } from '../scene/matic.ts';
-import type { Cats } from '../scene/stage.ts';
-import type { Cat } from '../scene/types.ts';
 
 // In the order they're in scripts/charts.ts.
 const CHARTS = ['Deca Dance S18', 'Pneumono S16', 'Euphorianic S16', 'Beethoven S17', 'DUEL D14', 'Amor Fati S15'];

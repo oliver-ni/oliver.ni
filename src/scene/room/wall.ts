@@ -1,10 +1,10 @@
 // The bulletin board behind the 88x31s, and a window. Both follow the time of day.
 import { board, pin } from './board.ts';
 import type { PinColour } from './board.ts';
-import { ROOMS, light, lightsOf } from './light.ts';
+import { light, lightsOf, ROOMS } from './light.ts';
 import type { RoomName, Time } from './light.ts';
-import type { Dab, Rgb } from './types.ts';
 import { pane } from './window.ts';
+import type { Dab, Rgb } from '../types.ts';
 
 const COLOURS: PinColour[] = ['orange', 'yellow', 'green', 'blue'];
 

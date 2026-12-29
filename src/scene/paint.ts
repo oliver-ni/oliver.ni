@@ -1,7 +1,7 @@
 // Turns cats into pixels: where each one lands, what hides her, and her shadow. The colours are up to the scene.
-import { CENTRE, HEIGHT } from './cats.ts';
-import { DEPTH_JUMPS, GAITS, clamp, currentStep, depthOf, drawing } from './moves.ts';
-import type { Cell } from './cats.ts';
+import { CENTRE, HEIGHT } from './art/cats.ts';
+import type { Cell } from './art/cats.ts';
+import { clamp, currentStep, DEPTH_JUMPS, depthOf, drawing, GAITS } from './cat/moves.ts';
 import type { Cat, Rgb } from './types.ts';
 
 const JUMPS = [...DEPTH_JUMPS, 'leap', 'drop', 'pounce', 'rebound'];

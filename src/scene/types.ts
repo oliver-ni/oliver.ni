@@ -1,10 +1,8 @@
 // The shapes everything else is written against. Each state is a union of variants tagged by `kind`.
-
-import type { MaticState } from './matic.ts';
-import type { Screen } from './screens.ts';
-import type { PoseName } from './cats.ts';
-import type { Coat, Drawing } from './cats.ts';
-import type { Home, PerchName } from './home.ts';
+import type { Coat, Drawing, PoseName } from './art/cats.ts';
+import type { MaticState } from './matic/state.ts';
+import type { Screen } from './monitor/slideshow.ts';
+import type { Home, PerchName } from './room/layout.ts';
 
 export type Point = [x: number, y: number];
 export type Rgb = number[];

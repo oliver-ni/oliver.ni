@@ -1,9 +1,10 @@
 // @ts-nocheck: hand-drawn art and the code that assembles it; its exports are typed, its insides are not checked yet.
-import { TARGET_Y, noteCells, padBars, padTiles } from './pad.ts';
-import { TV_X } from './light.ts';
-import type { Dab, Point } from './types.ts';
 // Each cell is [scene x, scene y, RGB]. Apply light(rgb, x, y, time)
 // when compositing over the room.
+import { TV_X } from './light.ts';
+import { noteCells, padBars, padTiles, TARGET_Y } from './pad.ts';
+import type { Dab, Point } from '../types.ts';
+
 const colours = {
   d: [26,36,74], b: [31,65,146], B: [50,116,225], c: [88,181,255],
   i: [167,225,255], o: [85,255,148],
@@ -153,7 +154,7 @@ export const bird = heads.map(head => {
 });
 
 // Powered-down Studio Display. The two reflection bands and dark
-// corners follow the same spans as the live glass in light.mjs.
+// corners follow the same spans as the live glass in light.ts.
 export const monitorOff: Dab[] = [];
 for (let row = 0; row < 16; row++) {
   const start = Math.round(31 * 0.55 - row * 0.85);

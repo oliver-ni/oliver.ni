@@ -1,6 +1,6 @@
 // Which room a window gets, and where its pictures are.
+import type { RoomName } from '../scene/room/light.ts';
 import type { Phase, TimeOfDay } from './daylight.ts';
-import type { RoomName } from '../scene/light.ts';
 
 export type { RoomName };
 /** A picture of the room: the four times of day, and with the lamp off at night. */

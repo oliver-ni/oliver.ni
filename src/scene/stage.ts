@@ -1,16 +1,15 @@
 // Puts the apartment's cats on the page: runs them at a steady rate, draws them, and answers the page and the visitor.
-import { knockOff, lampAtTurn, playBirds, setLamp, smackOff, tangle } from './gadgets.ts';
-import { joining } from './habits.ts';
-import { times } from './light.ts';
-import type { Time } from './light.ts';
-import { FPS } from './moves.ts';
-import { makeCats } from './pets.ts';
-import type { RoomName } from './light.ts';
+import { makeCats } from './apartment.ts';
+import { joining } from './cat/furniture.ts';
+import { dance, flick, spoil, unplug } from './cat/mischief.ts';
+import { FPS } from './cat/moves.ts';
 import { lampIsOn, makePicture } from './picture.ts';
-import { dance, flick, spoil, unplug } from './tricks.ts';
-import { watchVisitor } from './visitor.ts';
+import { knockOff, lampAtTurn, playBirds, setLamp, smackOff, tangle } from './room/gadgets.ts';
+import type { Home } from './room/layout.ts';
+import { times } from './room/light.ts';
+import type { RoomName, Time } from './room/light.ts';
 import type { Act, Cat, Sky } from './types.ts';
-import type { Home } from './home.ts';
+import { watchVisitor } from './visitor.ts';
 
 // `?egg=` has a trick happen right away, for checking it.
 // A room too small for the desk or the printer has nothing for its trick to happen to.

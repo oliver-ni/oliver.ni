@@ -1,5 +1,5 @@
 import { clamp, currentStep, eased, play, sideOf, turnTo, upright } from './moves.ts';
-import type { Cat, Petting, Plan, Rgb } from './types.ts';
+import type { Cat, Petting, Plan, Rgb } from '../types.ts';
 
 // When she's clicked, whatever she was doing waits while she sits and gets petted.
 export const RESTING = ['sit', 'blink', 'groom', 'loaf', 'loafing', 'sofaLying'];

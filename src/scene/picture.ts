@@ -1,27 +1,25 @@
 // Paints each frame of the apartment's moving layer: the screens, lamp, pad, plant, octopus, Matic, cats and hearts.
-import { CENTRE, HEIGHT, nodded, posesFor } from './cats.ts';
-import { furAt, soften } from './fur.ts';
-import { lampLit } from './gadgets.ts';
-import { nestOf, sharedNest, squashOf } from './habits.ts';
-import { behindArm, behindSofa, PLUSH_ROW, rugShade } from './home.ts';
-import { LAMP_IN, lampRim, light, PRINTER_X, times } from './light.ts';
-import { drumLight } from './litter.ts';
-import { currentStep, DEPTH_JUMPS, drawing, floored, middle } from './moves.ts';
-import { octopus, plushFrames, seat, wind } from './octopus.ts';
-import {
-  bird, cycling, drum, inDrum, lampOff, litArrows, monitorBlink, monitorOff, odor, odorDuration, spaghetti,
-} from './overlays.ts';
+import { CENTRE, HEIGHT, nodded, posesFor } from './art/cats.ts';
+import { octopus, plushFrames, seat, wind } from './art/octopus.ts';
+import { furAt, soften } from './cat/fur.ts';
+import { nestOf, sharedNest, squashOf } from './cat/furniture.ts';
+import { drumLight } from './cat/litter-robot.ts';
+import { currentStep, DEPTH_JUMPS, drawing, floored, middle } from './cat/moves.ts';
+import { HEART_TIME, heartAt } from './cat/petting.ts';
+import { depthBy, inFrontOf, paintMatic, seatedOn } from './matic/state.ts';
+import type { MaticState } from './matic/state.ts';
+import { FADE, linkAt, photoAt, photos, photosSoon, wallpaper } from './monitor/slideshow.ts';
+import type { Screen } from './monitor/slideshow.ts';
 import { placed, shadowOf } from './paint.ts';
-import { HEART_TIME, heartAt } from './petting.ts';
-import { leafStage, LEAVES, REGROWING } from './plant.ts';
-import { depthBy, inFrontOf, paintMatic, seatedOn } from './matic.ts';
-import type { MaticState } from './matic.ts';
-import type { Screen } from './screens.ts';
-import { FADE, linkAt, photoAt, photos, photosSoon, wallpaper } from './screens.ts';
-import { TABLE_DEPTH, wisps } from './table.ts';
-import type { Time } from './light.ts';
+import { lampLit } from './room/gadgets.ts';
+import { behindArm, behindSofa, PLUSH_ROW, rugShade } from './room/layout.ts';
+import { LAMP_IN, lampRim, light, PRINTER_X, times } from './room/light.ts';
+import type { Time } from './room/light.ts';
+import { bird, cycling, drum, inDrum, lampOff, litArrows, monitorBlink, monitorOff, odor, odorDuration, spaghetti } from './room/overlays.ts';
+import { leafStage, LEAVES, REGROWING } from './room/plant.ts';
+import { TABLE_DEPTH, wisps } from './room/table.ts';
 import type { Stage } from './stage.ts';
-import type { Cat, Point, Rgb, Sky, Tossed } from './types.ts';
+import type { Cat, Point, Rgb, Tossed } from './types.ts';
 
 // The canvas is as wide as the room's, so the browser scales both the same way. Only the middle is drawn on.
 // Room columns run from -EDGE to past the plant, so the spread-out room has somewhere to go.

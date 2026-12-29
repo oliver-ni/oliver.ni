@@ -1,10 +1,7 @@
 // A cat's body: where she is, which way she's turned, and what she's doing. Each is one value that is only ever
 // replaced whole, by the transitions below, so the things read from it can't disagree with each other.
-import type { PoseName } from './cats.ts';
-import type {
-  Act, Body, Carry, Cat, Doing, Floor, Gait, Jumping, Meeting, OnSpot, Over, Petting, Place, PlaceChanges, Plan, Point, SpotName, Spots,
-  Stance,
-} from './types.ts';
+import type { PoseName } from '../art/cats.ts';
+import type { Act, Body, Carry, Cat, Doing, Floor, Gait, Jumping, Meeting, OnSpot, Over, Petting, Place, PlaceChanges, Plan, Point, SpotName, Spots, Stance } from '../types.ts';
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
