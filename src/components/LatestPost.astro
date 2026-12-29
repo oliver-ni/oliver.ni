@@ -1,0 +1,6 @@
+---
+import { isoDate, longDate, posts } from '../data/posts.ts';
+
+const [latest] = await posts();
+---
+{latest && <p class="latest"><time datetime={isoDate(latest.data.date)}>{longDate(latest.data.date)}</time> <a href={`/blog/${latest.id}/`}>{latest.data.title}</a></p>}

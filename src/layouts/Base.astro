@@ -1,0 +1,35 @@
+---
+// What every page shares: the head, and an empty body.
+import { inlineScript } from '../page/inline.ts';
+
+type Props = {
+  title?: string;
+  description?: string;
+  type?: 'website' | 'article';
+  /** Runs before the first paint, so the page starts in the right light. */
+  firstPaint: string;
+  class?: string;
+};
+const { title, description, type = 'website', firstPaint, class: className } = Astro.props;
+const script = await inlineScript(firstPaint);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} · Oliver Ni` : 'Oliver Ni'}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:title" content={title ?? 'Oliver Ni'} />
+    <meta property="og:type" content={type} />
+    {description && <meta name="description" content={description} />}
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:site_name" content="Oliver Ni" />
+    <link rel="preload" href="/fonts/absans.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline set:html={script} />
+  </head>
+  <body class={className}>
+    <slot />
+  </body>
+</html>

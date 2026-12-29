@@ -1,43 +1,17 @@
 ---
 import '../styles/home.css';
-import { buttons } from '../data/home.ts';
-import { isoDate, longDate, posts } from '../data/posts.ts';
-import { inlineScript } from '../page/inline.ts';
-
-const [latest] = await posts();
-const firstPaint = await inlineScript('src/page/first-paint-home.ts');
+import Base from '../layouts/Base.astro';
+import Board from '../components/Board.astro';
+import Intro from '../components/Intro.astro';
+import LatestPost from '../components/LatestPost.astro';
+import Room from '../components/Room.astro';
 ---
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Oliver Ni</title>
-<meta name="description" content="Oliver Ni's personal website" />
-<link rel="canonical" href={Astro.site} />
-<meta property="og:title" content="Oliver Ni" />
-<meta property="og:type" content="website" />
-<meta property="og:site_name" content="Oliver Ni" />
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-<link rel="preload" href="/fonts/absans.woff2" as="font" type="font/woff2" crossorigin />
-<script is:inline set:html={firstPaint} />
-</head>
-<body class="board">
-<header>
-  <h1>Oliver Ni</h1>
-  <p>I build at the intersection of technology and everyday life. Currently, I’m at<span class="gap"> </span><a href="https://cognition.com/" target="_blank"><span><img class="cognition" src="/home/cognition.svg" alt="" />Cognition</span><span class="new-tab"> (opens in a new tab)</span></a>, where I’m working on the future of software engineering (or something like that).</p>
-  <p>Previously, I studied computer science and mathematics at UC Berkeley, where I managed cloud infrastructure at the<span class="gap"> </span><a href="https://www.ocf.berkeley.edu/" target="_blank"><span><img class="ocf" src="/home/ocf.svg" alt="" />Open</span> Computing Facility<span class="new-tab"> (opens in a new tab)</span></a>, a free computing lab and web host. I also help organize the<span class="gap"> </span><a href="https://berkeley.mt/" target="_blank"><span><img class="bmt" src="/home/bmt.svg" alt="" />Berkeley</span> Math Tournament<span class="new-tab"> (opens in a new tab)</span></a>, the largest student-run math competition in the world.</p>
-  {latest && <p class="latest"><time datetime={isoDate(latest.data.date)}>{longDate(latest.data.date)}</time> <a href={`/blog/${latest.id}/`}>{latest.data.title}</a></p>}
-  <div id="aside">
-  <div id="buttons">
-    {buttons.map(({ name, href, label = name }) => (
-      <a href={href} target="_blank"><span><img src={`/8831/${name}.webp`} width="88" height="31" alt={`${label} (opens in a new tab)`} /></span></a>
-    ))}
-  </div>
-  </div>
-</header>
-<div id="scroll"><div id="scene" role="group" aria-label="Pixel art of my apartment"><div id="photo" hidden></div><canvas id="moving" width="1088" height="128"></canvas><div id="touch"></div><a id="monitor" target="_blank" hidden></a><button id="lamp" type="button" aria-label="Lamp"></button><button id="octopus" type="button" aria-label="Octopus plush"></button></div></div>
-<noscript><style>#scene, #aside { opacity: 1; animation: none; } #scene { background: url(/home/rooms/full/day.webp) calc(100% * 200 / (1088 - 306)) 100% / calc(100% * 1088 / 306) no-repeat; }</style></noscript>
-<script src="../page/home.ts"></script>
-</body>
-</html>
+<Base description="Oliver Ni's personal website" firstPaint="src/page/first-paint-home.ts" class="board">
+  <header>
+    <h1>Oliver Ni</h1>
+    <Intro />
+    <LatestPost />
+    <Board />
+  </header>
+  <Room />
+</Base>

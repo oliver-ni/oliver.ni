@@ -1,0 +1,19 @@
+---
+// The text in src/content/intro.md. A link to one of these sites gets its logo, on the same line as its first word.
+import { compiledContent } from '../content/intro.md';
+
+const logos: Record<string, string> = {
+  'https://cognition.com/': 'cognition',
+  'https://www.ocf.berkeley.edu/': 'ocf',
+  'https://berkeley.mt/': 'bmt',
+};
+
+const withLogo = (link: string, href: string, first: string, rest: string) => {
+  const logo = logos[href];
+  if (!logo) return link;
+  const image = `<img class="${logo}" src="/home/${logo}.svg" alt="" />`;
+  return `<span class="gap"> </span><a href="${href}" target="_blank"><span>${image}${first}</span>${rest}<span class="new-tab"> (opens in a new tab)</span></a>`;
+};
+const html = (await compiledContent()).replace(/ <a href="([^"]+)">([^\s<]+)([^<]*)<\/a>/g, withLogo);
+---
+<Fragment set:html={html} />
