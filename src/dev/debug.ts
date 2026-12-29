@@ -1,4 +1,4 @@
-// The Debug panel, in `just serve` only. It shows the scene's own values and calls the scene's own operations.
+// The Debug panel, in `npm run dev` only. It shows the scene's own values and calls the scene's own operations.
 import './debug.css';
 import { params, sunNow } from '../page/daylight.ts';
 import type { Backdrop } from '../page/backdrop.ts';

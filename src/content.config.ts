@@ -7,7 +7,7 @@ const blog = defineCollection({
     title: z.string(),
     date: z.date(),
     description: z.string().optional(),
-    // Drafts show while writing (`just serve`) and are left out of the built site.
+    // Drafts show while writing (`npm run dev`) and are left out of the built site.
     draft: z.boolean().default(false),
   }),
 });

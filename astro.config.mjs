@@ -1,5 +1,4 @@
 import { defineConfig } from 'astro/config';
-import tailwindcss from '@tailwindcss/vite';
 
 // Pages for working on the site, which the built site doesn't have.
 const devPages = {
@@ -21,5 +20,4 @@ export default defineConfig({
   compressHTML: false,
   devToolbar: { enabled: false },
   integrations: [devPages],
-  vite: { plugins: [tailwindcss()] },
 });

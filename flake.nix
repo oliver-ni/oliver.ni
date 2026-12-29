@@ -17,7 +17,6 @@
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
           packages = with pkgs; [
-            just
             nodejs
             (python3.withPackages (ps: [ ps.pillow ]))
           ];

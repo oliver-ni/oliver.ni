@@ -3,7 +3,7 @@ import { mkdirSync } from 'node:fs';
 import { at, dot, glaze, rect, shape, stamp, standsAt, strokes, sunlight, save, saveNear } from './px.ts';
 
 // Draws a room. From the top of the repository, `node scripts/build.ts cosy` (or full, snug, small or wide) draws the
-// room for one window size, and `node scripts/build.ts full 3` draws it with the TV's fourth chart. `just rooms` does all.
+// room for one window size, and `node scripts/build.ts full 3` draws it with the TV's fourth chart. `npm run rooms` does all.
 import { ROOMS, LAMP_IN, PRINTER_X, SERVER_X, TV_X, lightsOf } from '../src/scene/light.ts';
 import { place } from './px.ts';
 import { chairArms, chairBack, chairBase, chairSeat, chairStem } from '../src/scene/overlays.ts';
