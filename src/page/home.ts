@@ -5,6 +5,7 @@ import { startCats } from '../scene/stage.ts';
 import { makeBackdrop } from './backdrop.ts';
 import { colorPage, params, phaseAt, phaseNow, sunNow } from './daylight.ts';
 import type { Sun } from './daylight.ts';
+import { loaded } from './retry.ts';
 import { roomNow, roomSizes } from './rooms.ts';
 
 const scene = document.querySelector<HTMLElement>('#scene')!;
@@ -55,6 +56,6 @@ if (import.meta.env.DEV) {
 
 await Promise.all([
   backdrop.ready(),
-  ...[...document.querySelectorAll<HTMLImageElement>('#buttons img')].map((img) => img.decode().catch(() => {})),
+  ...[...document.querySelectorAll<HTMLImageElement>('#buttons img')].map(loaded),
 ]);
 document.body.classList.add('ready');
