@@ -143,7 +143,7 @@ function pet({ roomState, matic }: Show, cat: Cat) {
 // The octopus on the sofa swallows both cats and spits them back out.
 function gulp({ home, cats, roomState, matic }: Show) {
   if (roomState.octopus.kind === 'swallowing') return;
-  if (matic.active) matic.reset();
+  matic.sendHome();
   for (const leaf of Object.values(roomState.leaves)) leaf.pose = null;
   for (const cat of cats) {
     cat.heart = 0;
@@ -219,8 +219,10 @@ function tickCat(cat: Cat, matic: Matic, dt: number) {
 
 function step(show: Show, dt: number, presses: Presses) {
   const { home, cats, roomState, matic } = show;
-  if (roomState.octopus.kind === 'swallowing') roomState.octopus.plan.next(dt);
-  else if (matic.step(dt)) {
+  const { octopus } = roomState;
+  if (octopus.kind === 'swallowing') octopus.plan.next(dt);
+  // Matic stays docked while the octopus has the cats, but one already on its way home keeps going.
+  if ((octopus.kind !== 'swallowing' || matic.goingHome) && matic.step(dt)) {
     // Matic has finished, so the cats pick up from where it left them.
     for (const cat of cats) cat.begin(live(cat, roomState, (cat: Cat) => hold(cat, cat.pose, 0.4)));
   }

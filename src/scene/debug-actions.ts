@@ -104,7 +104,7 @@ export function ask({ home, cats, roomState, matic }: { home: Home; cats: Cat[];
   const { x = midFloor, ready, pair, asleep, ...what } = ASKS[name];
   roomState.octopus = resting;
   cat.endEverything();
-  if (matic.active) matic.reset();
+  if (matic.isOut) matic.reset();
   for (const leaf of Object.values(roomState.leaves)) leaf.pose = null;
   for (const each of cats) {
     each.begin(null);

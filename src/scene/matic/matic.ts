@@ -3,7 +3,7 @@
 import { FACINGS } from '../art/matic.ts';
 import { whereaboutsOf } from '../cat/cat.ts';
 import { between, face, FPS, play, setAt } from '../cat/moves.ts';
-import { clean, lid } from './trip.ts';
+import { clean, goHome, lid } from './trip.ts';
 import type { Bot, Route, Trip } from './trip.ts';
 import type { Cat } from '../cat/cat.ts';
 import type { Plan, Point, RoomState } from '../types.ts';
@@ -24,11 +24,13 @@ export function makeMatic(route: Route, cats: Cat[], roomState: RoomState) {
     seat: { kind: 'riding', holds: () => [Math.round(bot.x), lid(bot), bot.y] },
     get rider() { return cats.find((cat) => cat.holder === bot.seat) ?? null; },
   };
-  // Matic is out on a trip, or docked until the next one is due.
-  let out: { trip: Trip; plan: Plan } | null = null;
+  // Matic is out on a trip with the cats, on its way home without them, or docked until the next trip is due.
+  let out: { kind: 'trip'; trip: Trip; plan: Plan } | { kind: 'goingHome'; plan: Plan } | null = null;
   let next = between(110, 220);
-  function reset() {
-    if (out) for (const c of cats) {
+  /** Lets go of the cats, with whoever is riding on the floor. */
+  function release() {
+    if (out?.kind !== 'trip') return;
+    for (const c of cats) {
       if (c.claims.includes('matic')) {
         c.act.reserved = [];
         whereaboutsOf(c).startAt(null, c.x, bot.y);
@@ -36,6 +38,9 @@ export function makeMatic(route: Route, cats: Cat[], roomState: RoomState) {
       Object.assign(c.act, { going: null, doing: null });
       c.halt();
     }
+  }
+  function reset() {
+    release();
     out = null;
     next = between(110, 220);
     Object.assign(bot, docked());
@@ -52,7 +57,7 @@ export function makeMatic(route: Route, cats: Cat[], roomState: RoomState) {
         c.show('sit', 0);
       }
     }
-    out = { trip, plan: clean(bot, trip) };
+    out = { kind: 'trip', trip, plan: clean(bot, trip) };
     out.plan.next();
   }
 
@@ -105,7 +110,10 @@ export function makeMatic(route: Route, cats: Cat[], roomState: RoomState) {
   }
 
   return {
-    get active() { return !!out; },
+    /** On a trip, which has both cats taking part. */
+    get active() { return out?.kind === 'trip'; },
+    get goingHome() { return out?.kind === 'goingHome'; },
+    get isOut() { return !!out; },
     get rider() { return bot.rider; },
     start(customer: Cat, ride: boolean, demo = false) {
       start(customer, ride, demo);
@@ -115,7 +123,17 @@ export function makeMatic(route: Route, cats: Cat[], roomState: RoomState) {
       reset();
       record();
     },
+    /** Ends the trip here: the cats are free, and Matic drives back by itself. */
+    sendHome() {
+      if (out?.kind !== 'trip') return;
+      release();
+      const { x, y, view, travel } = bot;
+      Object.assign(bot, docked(), { x, y, view, travel });
+      out = { kind: 'goingHome', plan: goHome(bot) };
+      record();
+    },
     interrupt() { bot.interrupted = true; },
+    /** Moves time on. True when a trip has just ended, and the cats are free again. */
     step(dt: number) {
       if (!out) {
         next -= dt;
@@ -124,12 +142,12 @@ export function makeMatic(route: Route, cats: Cat[], roomState: RoomState) {
         const closer = outward * (cats[1].x - cats[0].x) < 0 ? cats[1] : cats[0];
         start(closer, Math.random() < 0.55);
       }
-      const { trip, plan } = out!;
-      const done = plan.next(dt).done;
+      const { kind } = out!;
+      const done = out!.plan.next(dt).done;
       if (done) reset();
-      else update(trip);
+      else if (out!.kind === 'trip') update(out!.trip);
       record();
-      return done;
+      return done && kind === 'trip';
     },
     dock: route.dock,
   };
