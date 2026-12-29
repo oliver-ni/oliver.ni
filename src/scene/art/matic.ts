@@ -146,8 +146,8 @@ const tread = `
 .k.`;
 
 export const station = `
-.aaaaaaaaa.
-bbbbbcbbbbb
+...........
+.aaaacaaaa.
 gkkkkkkkkkg
 kkgggggggkk
 kksmsmsmskk
