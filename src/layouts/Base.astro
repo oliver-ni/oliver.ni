@@ -20,12 +20,13 @@ const script = await inlineScript(firstPaint);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title ? `${title} · Oliver Ni` : 'Oliver Ni'}</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#fffaf1" />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <meta property="og:title" content={title ?? 'Oliver Ni'} />
     <meta property="og:type" content={type} />
     {description && <meta name="description" content={description} />}
     {description && <meta property="og:description" content={description} />}
-    <meta property="og:site_name" content="Oliver Ni" />
+    {title && <meta property="og:site_name" content="Oliver Ni" />}
     <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
     <meta property="og:image" content={new URL('/og.png', Astro.site)} />
     <meta property="og:image:width" content="1200" />
