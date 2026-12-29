@@ -1,0 +1,20 @@
+{
+  "name": "oliver.ni",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "check": "astro sync && tsc --noEmit",
+    "rooms": "for room in full wide cosy snug small; do node scripts/build.ts $room || exit; done; for chart in 1 2 3 4 5; do node scripts/build.ts full $chart || exit; done; python3 scripts/webp.py"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.3.14",
+    "astro": "^5.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.0"
+  }
+}

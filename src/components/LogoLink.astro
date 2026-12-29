@@ -1,0 +1,8 @@
+---
+// A link with a logo in front, on the same line as its first word. The logo is /home/<logo>.svg, sized in home.css.
+type Props = { logo: 'cognition' | 'ocf' | 'bmt'; href: string };
+const { logo, href } = Astro.props;
+const [first, ...rest] = (await Astro.slots.render('default')).trim().split(' ');
+const others = rest.map((word) => ` ${word}`).join('');
+---
+<a class="logo-link" href={href} target="_blank"><span><img class={logo} src={`/home/${logo}.svg`} alt="" />{first}</span>{others}<span class="new-tab"> (opens in a new tab)</span></a>

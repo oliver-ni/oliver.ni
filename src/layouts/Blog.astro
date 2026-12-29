@@ -1,0 +1,11 @@
+---
+// The blog's pages: the name, then the page, lit for the time of day like the homepage.
+import '../styles/blog.css';
+import Base from './Base.astro';
+
+type Props = { title: string; type: 'website' | 'article'; description?: string };
+---
+<Base {...Astro.props} firstPaint="src/page/first-paint.ts">
+  <a class="name" href="/">Oliver Ni</a>
+  <main><slot /></main>
+</Base>

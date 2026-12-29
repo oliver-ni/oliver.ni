@@ -1,5 +1,7 @@
+node_modules/
+dist/
+.astro/
 .direnv
 result
-node_modules/
-public/
-static/style.css
+# Rooms as drawn, before scripts/webp.py packs them into public/.
+.rooms/

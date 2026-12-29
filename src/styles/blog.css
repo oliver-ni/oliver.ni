@@ -1,0 +1,40 @@
+/* My handwriting: only the letters in my name. */
+@font-face { font-family: 'Oliver Ni'; font-display: block; src: url(data:font/woff2;base64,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) format('woff2'); }
+@font-face { font-family: 'Absans'; font-display: swap; src: url(/fonts/absans.woff2) format('woff2'); }
+/* Arial sized to Absans, so text doesn't move when the font arrives. */
+@font-face { font-family: 'Absans Fallback'; src: local('Arial'), local('Liberation Sans'); size-adjust: 104.05%; ascent-override: 98.99%; descent-override: 31.72%; line-gap-override: 3.84%; }
+
+* { box-sizing: border-box; }
+html { background: var(--page, #fffaf1); color-scheme: light; }
+[data-dark] { color-scheme: dark; }
+body { --inset: clamp(1.5em, 5vw, 4.5em); --muted: color-mix(in oklab, var(--text, #364153) 78%, var(--page, #fffaf1)); margin: 0; padding: var(--inset) var(--inset) 6em; color: var(--text, #364153); font: 16px/1.8125 'Absans', 'Absans Fallback', sans-serif; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid color-mix(in srgb, var(--link, #101828) 60%, transparent); outline-offset: 3px; border-radius: 6px; }
+
+.name { display: inline-block; color: var(--link, #101828); font: 400 3.2em/normal 'Oliver Ni', cursive; white-space: nowrap; }
+main { max-width: 43.5em; margin-top: 2.5em; }
+h1 { margin: 0; color: var(--link, #101828); font-size: 1.75em; font-weight: 500; line-height: 1.25; text-wrap: balance; }
+time { color: var(--muted); font-variant-numeric: tabular-nums; }
+.posts { margin: 1.5em 0 0; padding: 0; list-style: none; }
+.posts li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5em; padding: 0.375em 0; }
+
+/* Links rise into a game button when hovered, as on the front page. */
+.posts a, .post a, .back a { --fill: linear-gradient(var(--mark, #f6b675) 0 0) no-repeat; margin: 0 -2px; padding: 0 2px; color: var(--link, #101828); font-weight: 500; background: var(--fill), var(--fill); background-size: calc(100% - 4px) 2px; background-position: 50% 100%; transition: background-size 200ms cubic-bezier(0.2, 0, 0, 1), background-position 200ms cubic-bezier(0.2, 0, 0, 1); }
+@media (hover: hover) { :is(.posts, .post, .back) a:hover { background-size: calc(100% - 4px) 100%, 100% calc(100% - 4px); background-position: 50% 100%, 50% calc(100% - 2px); } }
+@media (prefers-reduced-motion: reduce) { .posts a, .post a, .back a { transition: none; } }
+
+.post { margin-top: 1.75em; overflow-wrap: break-word; }
+.post p, .post li { text-wrap: pretty; }
+.post > * { margin: 0 0 1.1em; }
+.post :is(h2, h3) { margin-top: 1.8em; color: var(--link, #101828); font-weight: 500; line-height: 1.35; text-wrap: balance; }
+.post h2 { font-size: 1.3em; }
+.post h3 { font-size: 1.1em; }
+.post img { display: block; max-width: 100%; height: auto; border-radius: 6px; }
+.post blockquote { padding-left: 1.125em; border-left: 2px solid var(--mark, #f6b675); }
+.post :is(code, pre) { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 0.875em; }
+.post code, .post pre { background: color-mix(in oklab, var(--text, #364153) 9%, transparent) !important; border-radius: 4px; }
+.post code { padding: 0.15em 0.35em; }
+.post pre { padding: 1em 1.15em; overflow-x: auto; border-radius: 6px; line-height: 1.6; }
+.post pre code { padding: 0; background: none !important; font-size: 1em; }
+.post hr { height: 2px; border: 0; background: color-mix(in oklab, var(--text, #364153) 16%, transparent); }
+.back { margin: 3em 0 0; }

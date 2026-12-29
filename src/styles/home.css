@@ -1,0 +1,635 @@
+/* My handwriting: only the letters in my name. Built in, so the name is there from the first paint. */
+@font-face {
+  font-family: 'Oliver Ni';
+  font-display: block;
+  src: url(data:font/woff2;base64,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) format('woff2');
+}
+@font-face {
+  font-family: 'Absans';
+  font-display: swap;
+  src: url(/fonts/absans.woff2) format('woff2');
+}
+/* Arial sized to Absans, so text doesn't move when the font arrives. */
+@font-face {
+  font-family: 'Absans Fallback';
+  src: local('Arial'), local('Liberation Sans');
+  size-adjust: 104.05%;
+  ascent-override: 98.99%;
+  descent-override: 31.72%;
+  line-gap-override: 3.84%;
+}
+/* `shown` columns from `from`, as in scene/light.ts. Full and wide include the floor beyond the plant. */
+/* One room pixel (--px) is always a whole number of screen pixels (--dot), so every pixel comes out the same size. */
+:root {
+  --from: 0;
+  --shown: 306;
+  --in: 0px;
+  --fit: 100vw;
+  --dot: calc(1px / var(--density, 1));
+  --px: round(down, calc(var(--fit) / var(--shown)), var(--dot));
+  --scene: calc(var(--px) * var(--shown));
+}
+@media (max-width: 1099px) {
+  :root {
+    --shown: 250;
+  }
+}
+@media (max-width: 849px) {
+  :root {
+    --shown: 210;
+  }
+}
+@media (max-width: 639px) {
+  :root {
+    --from: 14;
+    --shown: 194;
+  }
+}
+/* On wide windows everything fits on one screen: the room is as tall as the intro leaves space for, and the floor
+   carries on to the right. It's never bigger than --most, set by the text size, so zooming out shrinks both. */
+@media (min-width: 1100px) {
+  :root {
+    --font: clamp(16px, 0.5vw + 8.5px, 24px);
+    --head: calc(var(--font) * 26.9);
+    --tall: 125;
+    --most: calc(var(--font) * 0.3);
+    --fit: clamp(40vw, min((100dvh - var(--head)) / var(--tall), var(--most)) * var(--shown), 100vw);
+  }
+}
+@media (min-width: 1100px) and (min-aspect-ratio: 3 / 2) {
+  :root {
+    --from: -12;
+    --shown: 332;
+  }
+}
+/* Short windows have less space above the name. */
+@media (min-width: 1100px) and (max-height: 700px) {
+  :root {
+    --head: calc(var(--font) * 25.9);
+  }
+}
+/* On short, wide windows the name goes beside the text, and the TV lines up with the text. */
+@media (min-width: 1200px) and (min-aspect-ratio: 21 / 10) {
+  :root {
+    --head: calc(var(--font) * 17);
+    --most: calc(var(--font) * 0.27);
+    --in: round(calc(var(--font) * 21.3 - var(--px) * 15), var(--dot));
+  }
+}
+/* In between, the board hangs above the desk instead, so the room can grow until the window almost reaches the text. */
+@media (min-width: 1100px) and (min-aspect-ratio: 3 / 2) and (max-aspect-ratio: 2099 / 1000) {
+  :root {
+    --head: calc(var(--font) * 23.2);
+    --tall: 116;
+  }
+}
+@media (min-width: 1100px) and (min-aspect-ratio: 3 / 2) and (max-aspect-ratio: 2099 / 1000) and (max-height: 700px) {
+  :root {
+    --head: calc(var(--font) * 22.2);
+  }
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  overflow-x: clip;
+}
+body {
+  position: relative;
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(in oklab,
+    color-mix(in oklab, var(--glow, #fffaf1) 0%, var(--page, #fffaf1)) calc(100% - var(--px) * 126.7),
+    color-mix(in oklab, var(--glow, #fffaf1) 4%, var(--page, #fffaf1)) calc(100% - var(--px) * 116.9),
+    color-mix(in oklab, var(--glow, #fffaf1) 16%, var(--page, #fffaf1)) calc(100% - var(--px) * 107.1),
+    color-mix(in oklab, var(--glow, #fffaf1) 32%, var(--page, #fffaf1)) calc(100% - var(--px) * 97.6),
+    color-mix(in oklab, var(--glow, #fffaf1) 50%, var(--page, #fffaf1)) calc(100% - var(--px) * 87.8),
+    color-mix(in oklab, var(--glow, #fffaf1) 68%, var(--page, #fffaf1)) calc(100% - var(--px) * 78.0),
+    color-mix(in oklab, var(--glow, #fffaf1) 84%, var(--page, #fffaf1)) calc(100% - var(--px) * 68.3),
+    color-mix(in oklab, var(--glow, #fffaf1) 96%, var(--page, #fffaf1)) calc(100% - var(--px) * 58.8),
+    color-mix(in oklab, var(--glow, #fffaf1) 100%, var(--page, #fffaf1)) calc(100% - var(--px) * 49.0)) var(--page,
+    #fffaf1);
+  color: var(--text, #364153);
+  font: 16px/1.6 'Absans', 'Absans Fallback', sans-serif;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+/* The underline rises into a game button, two pixels wider than the words, with a notch in each corner. */
+header p a {
+  --fill: linear-gradient(var(--mark, #f6b675) 0 0) no-repeat;
+  margin: 0 -2px;
+  padding: 0 2px;
+  color: var(--link, #101828);
+  font-weight: 500;
+  background: var(--fill), var(--fill);
+  background-size: calc(100% - 4px) 2px;
+  background-position: 50% 100%;
+  transition: background-size 200ms cubic-bezier(0.2, 0, 0, 1), background-position 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+/* For screen readers only. */
+header p a .new-tab {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  user-select: none;
+}
+@media (hover: hover) {
+  header p a:hover {
+    background-size: calc(100% - 4px) 100%, 100% calc(100% - 4px);
+    background-position: 50% 100%, 50% calc(100% - 2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  header p a {
+    transition: none;
+  }
+}
+/* Focus rings: one thin rounded line, dark by day and light at night, with a small gap. */
+:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--link, #101828) 60%, transparent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+header p a:focus-visible {
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+/* The logos stay on the same line as the first word. */
+header p a span {
+  white-space: nowrap;
+}
+/* A logo sits closer to its own name than to the word before it. */
+header p .logo-link {
+  margin-left: calc(0.09em - 2px);
+}
+header p img {
+  height: auto;
+  box-sizing: content-box;
+  padding-right: 0.22em;
+}
+/* Sized by eye so they look equally big: Cognition's is the heaviest, so it's the shortest. */
+header p .ocf {
+  width: 0.86em;
+  aspect-ratio: 127 / 160;
+  vertical-align: -0.17em;
+}
+header p .cognition {
+  width: 0.82em;
+  aspect-ratio: 17.07 / 19.545;
+  vertical-align: -0.115em;
+}
+header p .bmt {
+  width: 1.04em;
+  aspect-ratio: 1;
+  vertical-align: -0.165em;
+}
+/* The penguin is black, so at night the logos get a faint light edge, and Cognition's turns white. They're separate
+   files because a filter would also change the colour of selected text. */
+/* The outline adds 6 units on every side. */
+[data-dark] header p .ocf {
+  content: url(/home/ocf-night.svg);
+  width: 0.941em;
+  aspect-ratio: 139 / 172;
+  margin: 0 -0.041em;
+  vertical-align: -0.211em;
+}
+[data-dark] .cognition {
+  content: url(/home/cognition-night.svg);
+}
+[data-dark] .bmt {
+  content: url(/home/bmt-night.svg);
+}
+header {
+  --inset: clamp(1.5em, 5vw, 4.5em);
+  position: relative;
+  z-index: 1;
+  max-width: 100%;
+  align-self: flex-start;
+  padding: var(--inset) 1.5em 0 var(--inset);
+  margin-bottom: -60px;
+}
+header p + p:not(.latest) {
+  margin-top: 0.5em;
+}
+.latest time {
+  margin-right: 0.5em;
+  color: color-mix(in oklab, var(--text, #364153) 78%, var(--page, #fffaf1));
+  white-space: nowrap;
+}
+h1 {
+  margin: 0;
+  color: var(--link, #101828);
+  font: 400 6.4em/normal 'Oliver Ni', cursive;
+  white-space: nowrap;
+}
+header p {
+  margin: 1em 0 0;
+  max-width: 47em;
+  font-size: 1em;
+  line-height: 1.8125;
+  text-wrap: pretty;
+}
+#buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  max-width: 622px;
+  margin-top: 16px;
+}
+#buttons a, #buttons span, #buttons img {
+  display: block;
+}
+#buttons img {
+  image-rendering: pixelated;
+}
+.board #buttons {
+  position: relative;
+  gap: 13px 8px;
+  padding: 22px 18px 18px;
+  width: calc(3 * 75px + 2 * 8px + 36px);
+  max-width: 100%;
+  justify-content: center;
+}
+.board #buttons {
+  --w: 75px;
+}
+.board #buttons img {
+  width: var(--w);
+  height: auto;
+  image-rendering: auto;
+}
+.board #buttons a {
+  position: relative;
+  z-index: 1;
+  transform: translate(var(--dx, 0), var(--dy, 0)) rotate(var(--tilt));
+}
+.board #buttons span {
+  position: relative;
+  box-shadow: calc(var(--w) * 0.035) calc(var(--w) * 0.04) 0 rgb(72 36 20 / 0.4);
+}
+/* Every button gets the same raised edge, and takes on some of the room's light. */
+.board #buttons span::before, .board #buttons span::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.board #buttons span::before {
+  background: var(--lit, #fff);
+  mix-blend-mode: multiply;
+}
+.board #buttons span::after {
+  --e: calc(var(--w) * 0.02);
+  box-shadow: inset var(--e) var(--e) 0 rgb(255 255 255 / 0.5),
+    inset calc(var(--e) * -1) calc(var(--e) * -1) 0 rgb(0 0 0 / 0.38);
+}
+.board #buttons a {
+  --tilt: -1.6deg;
+}
+.board #buttons a:nth-of-type(5n + 2) {
+  --tilt: 1.3deg;
+}
+.board #buttons a:nth-of-type(5n + 3) {
+  --tilt: -0.9deg;
+}
+.board #buttons a:nth-of-type(5n + 4) {
+  --tilt: 2deg;
+}
+.board #buttons a:nth-of-type(5n) {
+  --tilt: 0.8deg;
+}
+/* Hovering lifts a button's bottom edge and swings it on its pin. The link itself stays still, so the pins and the
+   hover area do too. */
+.board #buttons a {
+  --swing: 2deg;
+}
+.board #buttons a:is(:nth-of-type(5n + 2), :nth-of-type(5n + 4), :nth-of-type(5n)) {
+  --swing: -2deg;
+}
+.board #buttons span {
+  transform-origin: 50% 0;
+  transition: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-property: rotate, scale, box-shadow;
+}
+@media (hover: hover) {
+  .board #buttons a:hover {
+    z-index: 2;
+  }
+  .board #buttons a:hover span {
+    rotate: var(--swing);
+    scale: 1.04;
+    box-shadow: calc(var(--w) * 0.05) calc(var(--w) * 0.065) 0 rgb(72 36 20 / 0.36);
+  }
+}
+.board #buttons a:focus-visible {
+  z-index: 4;
+  outline: none;
+}
+.board #buttons a:focus-visible span {
+  rotate: var(--swing);
+  scale: 1.04;
+  outline: 2px solid color-mix(in srgb, var(--link, #101828) 60%, transparent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+#octopus:focus-visible, #lamp:focus-visible {
+  border-radius: 14px;
+}
+#monitor:focus-visible {
+  outline-color: rgb(255 255 255 / 75%);
+}
+#octopus[data-gulping] {
+  outline: none;
+  cursor: default;
+}
+@media (prefers-reduced-motion: reduce) {
+  .board #buttons a span {
+    rotate: none !important;
+    scale: none !important;
+    transition: none !important;
+  }
+}
+.board #buttons a:nth-of-type(3n + 1) {
+  --dy: 1px;
+}
+.board #buttons a:nth-of-type(3n) {
+  --dy: -2px;
+  --dx: 1px;
+}
+.board #buttons a:nth-of-type(5n + 2) {
+  --dy: 2px;
+  --dx: -1px;
+}
+.cork {
+  position: absolute;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.cork.front {
+  z-index: 3;
+}
+#dark {
+  visibility: hidden;
+}
+/* The room and board appear together once everything in them is drawn, or after 6 seconds regardless. */
+#scene, #aside {
+  opacity: 0;
+  animation: appear 250ms ease-out 6s forwards;
+}
+.ready :is(#scene, #aside) {
+  opacity: 1;
+  animation: none;
+  transition: opacity 250ms ease-out;
+}
+@keyframes appear {
+  to {
+    opacity: 1;
+  }
+}
+#scene canvas.pane {
+  z-index: -1;
+}
+#scroll {
+  margin-top: auto;
+  padding-top: 60px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+#scene {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: var(--scene);
+  margin-left: var(--in);
+  aspect-ratio: var(--shown) / 128;
+  image-rendering: pixelated;
+}
+#moving {
+  z-index: 2;
+}
+/* The canvases carry extra floor past the 288 columns: 200 on the left and 600 on the right. */
+/* The room and what moves in it share one box, in whole screen pixels, so lit things exactly cover what's under them.
+   */
+#scene canvas {
+  position: absolute;
+  bottom: 0;
+  will-change: transform;
+  left: calc(var(--px) * (var(--from) + 200) * -1);
+  width: calc(var(--px) * 1088);
+  height: calc(var(--px) * 128);
+}
+#monitor {
+  position: absolute;
+  z-index: 3;
+  bottom: calc(var(--px) * 78);
+  left: calc(var(--px) * (232 + var(--desk-in, 0) - var(--from)));
+  width: calc(var(--px) * 31);
+  height: calc(var(--px) * 16);
+  -webkit-tap-highlight-color: transparent;
+}
+/* Real photos on the monitor, under the canvas the cats are drawn on. */
+#photo {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(var(--px) * 78);
+  left: calc(var(--px) * (232 + var(--desk-in, 0) - var(--from)));
+  width: calc(var(--px) * 31);
+  height: calc(var(--px) * 16);
+  background: #000;
+  image-rendering: auto;
+  pointer-events: none;
+}
+#photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: auto;
+}
+#monitor[hidden], #photo[hidden] {
+  display: none;
+}
+#octopus {
+  position: absolute;
+  z-index: 3;
+  bottom: calc(var(--px) * 46);
+  left: calc(var(--px) * (115 - var(--from)));
+  width: calc(var(--px) * 19);
+  height: calc(var(--px) * 14);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#lamp {
+  position: absolute;
+  z-index: 3;
+  bottom: calc(var(--px) * 75);
+  left: calc(var(--px) * (123 - var(--from)));
+  width: calc(var(--px) * 17);
+  height: calc(var(--px) * 15);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  #octopus {
+    display: none;
+  }
+}
+/* Phones lose the top 8 rows as well. */
+@media (max-width: 639px) {
+  /* The floor carries on to the right edge when the room is a few pixels narrower than the screen. */
+  #scene {
+    aspect-ratio: 194 / 120;
+    overflow: visible;
+    clip-path: inset(0 -100vw 0 0);
+  }
+  #scroll {
+    padding-top: 82px;
+    overflow: clip;
+  }
+  header {
+    position: static;
+    z-index: auto;
+  }
+  header > * {
+    position: relative;
+    z-index: 1;
+  }
+  /* The board sits between the intro and the room, as wide as the text. */
+  .board #aside {
+    margin-top: 1.75em;
+    container-type: inline-size;
+  }
+  .board #buttons {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 24px 16px 18px;
+    gap: 16px 10px;
+  }
+  .board #buttons {
+    --w: calc((100cqw - 32px - 20px) / 3 - 0.5px);
+  }
+}
+@media (min-width: 640px) {
+  /* The text grows on large screens. */
+  header {
+    --inset: 3em;
+    position: static;
+    width: 100%;
+    font-size: clamp(16px, 0.5vw + 8.5px, 24px);
+    padding-left: var(--inset);
+    margin-bottom: calc(var(--px) * 7 - 52px);
+  }
+  header p {
+    font-size: 1.05em;
+  }
+  header > * {
+    position: relative;
+    z-index: 1;
+  }
+  /* The board hangs above the TV, sized in the room's own pixels. */
+  .board #aside {
+    position: absolute;
+    bottom: calc(var(--px) * 94);
+    left: calc(var(--in) + var(--px) * 42);
+  }
+  .board #buttons {
+    margin: 0;
+    width: calc(var(--px) * 61.2);
+    gap: calc(var(--px) * 2.4) calc(var(--px) * 1.4);
+    padding: calc(var(--px) * 4.2) calc(var(--px) * 3.5) calc(var(--px) * 3.5);
+  }
+  .board #buttons {
+    --w: calc(var(--px) * 17);
+  }
+  #scroll {
+    overflow: clip visible;
+  }
+  #scene {
+    overflow: visible;
+  }
+}
+@media (min-width: 820px) {
+  header p a {
+    white-space: nowrap;
+  }
+}
+@media (min-width: 1100px) and (max-height: 700px) {
+  header {
+    padding-top: 2em;
+  }
+}
+@media (min-width: 1200px) and (min-aspect-ratio: 21 / 10) {
+  header {
+    display: grid;
+    grid-template-columns: 15.3em 1fr;
+    column-gap: 3em;
+    align-items: start;
+    padding-top: 2em;
+  }
+  h1 {
+    grid-row: 1 / 4;
+  }
+  header p {
+    grid-column: 2;
+  }
+  /* Starts at the top of its capitals, level with the name. */
+  h1 + p {
+    margin-top: 0;
+    text-box: trim-start cap alphabetic;
+  }
+}
+/* The top of the board hangs 2.25em below the intro. */
+@media (min-width: 1100px) {
+  header {
+    margin-bottom: calc(2.25em - var(--px) * 3 - 60px);
+  }
+}
+/* Above the desk, the board clears the plant's leaves and stays to the right of the text. */
+@media (min-width: 1100px) and (min-aspect-ratio: 3 / 2) and (max-aspect-ratio: 2099 / 1000) {
+  header {
+    margin-bottom: calc(-1.5em - var(--px) * 12 - 60px);
+  }
+}
+@media (min-width: 1100px) and (min-aspect-ratio: 3 / 2) {
+  .board #aside {
+    bottom: calc(var(--px) * 108);
+    left: max(var(--px) * 243, var(--font) * 50.5);
+  }
+  /* The room is see-through where there's wall, so the board can hang behind the plant and still be clicked. */
+  #scroll {
+    position: relative;
+    z-index: 2;
+    pointer-events: none;
+  }
+  #scene :is(a, button) {
+    pointer-events: auto;
+  }
+  /* The cats and pads take clicks below the board, though a leaping cat can be drawn over it. */
+  #touch {
+    position: absolute;
+    z-index: 2;
+    inset: calc(var(--px) * 21) 0 0;
+    pointer-events: auto;
+  }
+}
+@media (min-width: 1200px) and (min-aspect-ratio: 21 / 10) {
+  .board #aside {
+    left: calc(var(--in) + var(--px) * 243);
+  }
+}

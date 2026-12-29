@@ -1,0 +1,16 @@
+---
+import { render } from 'astro:content';
+import Blog from '../../layouts/Blog.astro';
+import { isoDate, longDate, posts } from '../../data/posts.ts';
+
+export const getStaticPaths = async () => (await posts()).map((post) => ({ params: { id: post.id }, props: { post } }));
+
+const { data } = Astro.props.post;
+const { Content } = await render(Astro.props.post);
+---
+<Blog title={data.title} type="article" description={data.description}>
+  <h1>{data.title}</h1>
+  <time datetime={isoDate(data.date)}>{longDate(data.date)}</time>
+  <article class="post"><Content /></article>
+  <p class="back"><a href="/blog/">All posts</a></p>
+</Blog>

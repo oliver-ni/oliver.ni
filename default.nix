@@ -1,19 +1,18 @@
-{ lib, stdenvNoCC, just, tailwindcss_4, zola, baseUrl ? null }:
+{ buildNpmPackage, importNpmLock }:
 
-stdenvNoCC.mkDerivation {
+buildNpmPackage {
   pname = "oliver.ni";
   version = "1.0.0";
 
   src = ./.;
 
-  nativeBuildInputs = [ just tailwindcss_4 zola ];
+  npmDeps = importNpmLock { npmRoot = ./.; };
+  npmConfigHook = importNpmLock.npmConfigHook;
 
-  buildPhase = ''
-    just build ${lib.optionalString (baseUrl != null) "--base-url ${baseUrl}"}
-  '';
+  env.ASTRO_TELEMETRY_DISABLED = "1";
 
   installPhase = ''
     mkdir -p "$out"
-    cp -r public/* "$out"
+    cp -r dist/* "$out"
   '';
 }
