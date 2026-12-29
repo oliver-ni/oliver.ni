@@ -275,21 +275,14 @@ header p {
   position: relative;
   box-shadow: calc(var(--w) * 0.035) calc(var(--w) * 0.04) 0 rgb(72 36 20 / 0.4);
 }
-/* Every button gets the same raised edge, and takes on some of the room's light. */
-.board #buttons span::before, .board #buttons span::after {
+/* Every button takes on some of the room's light. */
+.board #buttons span::before {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-}
-.board #buttons span::before {
   background: var(--lit, #fff);
   mix-blend-mode: multiply;
-}
-.board #buttons span::after {
-  --e: calc(var(--w) * 0.02);
-  box-shadow: inset var(--e) var(--e) 0 rgb(255 255 255 / 0.5),
-    inset calc(var(--e) * -1) calc(var(--e) * -1) 0 rgb(0 0 0 / 0.38);
 }
 .board #buttons a {
   --tilt: -1.6deg;
