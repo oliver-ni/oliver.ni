@@ -2,7 +2,7 @@
 import { makeCats } from './apartment.ts';
 import { joining } from './cat/furniture.ts';
 import { dance, flick, spoil, unplug } from './cat/mischief.ts';
-import { between, FPS } from './cat/moves.ts';
+import { FPS } from './cat/moves.ts';
 import { lampIsOn, makePicture } from './picture.ts';
 import { knockOff, lampAtTurn, playBirds, setLamp, smackOff, tangle } from './room/gadgets.ts';
 import type { Home } from './room/layout.ts';
@@ -23,8 +23,6 @@ const EGGS: Record<string, { act: Act; fits?: (room: Home['room']) => boolean }>
 // A stalled tab catches up by at most this many seconds.
 const LONGEST_STEP = 0.2;
 const TICK = 1 / FPS;
-// The longest the room lives, in seconds, before the visitor first sees it.
-const HEAD_START = 240;
 // Keeps a frame that arrives a hair early from waiting for the next one.
 const SLACK = 1e-9;
 
@@ -41,16 +39,14 @@ export type Stage = {
 export type Cats = ReturnType<typeof startCats>;
 
 export function startCats(canvas: HTMLCanvasElement, egg: string, name: RoomName) {
+  const trick = EGGS[egg];
   const stage: Stage = {
-    show: makeCats(name),
+    show: makeCats(name, null, !!trick),
     base: null,
     paused: false,
   };
   const draw = makePicture(canvas, stage);
   const presses = watchVisitor(canvas, stage);
-  // The visitor walks in on a day already under way: the room lives through a random stretch before it's first drawn.
-  for (let lived = between(0, HEAD_START); lived > 0; lived -= TICK) stage.show.step(TICK);
-  const trick = EGGS[egg];
   if (trick && (trick.fits?.(stage.show.home.room) ?? true)) {
     stage.show.roomState.nextBird = 300;
     stage.show.cats[0].ask(trick.act);
