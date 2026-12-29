@@ -1,7 +1,7 @@
 // The two cats who live in the apartment: their natures, where they start, and what happens to them each tick.
 import { coats } from './art/cats.ts';
 import type { Coat } from './art/cats.ts';
-import { embody, pairUp, placeAt } from './cat/body.ts';
+import { Cat, whereaboutsOf } from './cat/cat.ts';
 import { live } from './cat/decide.ts';
 import { freeze, squashOctopus, wake } from './cat/furniture.ts';
 import { AIRBORNE, between, clamp, DEPTH_JUMPS, floored, hold, setAt, sit, soles, upright } from './cat/moves.ts';
@@ -18,12 +18,12 @@ import type { RoomName } from './room/light.ts';
 import { litArrows, panelAt } from './room/overlays.ts';
 import { freshLeaves, LEAF_LIFE } from './room/plant.ts';
 import { NO_PRESSES } from './types.ts';
-import type { Cat, Nature, Needs, Plan, Point, Presses, Sky, Swallow } from './types.ts';
+import type { Nature, Needs, Plan, Point, Presses, RoomState, Swallow } from './types.ts';
 
 /** The room the cats are in, the cats, and everything else that changes. */
-type Show = { home: Home; cats: [Cat, Cat]; sky: Sky; matic: Matic };
+type Show = { home: Home; cats: [Cat, Cat]; roomState: RoomState; matic: Matic };
 /** What a new room is handed from the one before. */
-type Before = Pick<Show, 'cats' | 'sky'>;
+type Before = Pick<Show, 'cats' | 'roomState'>;
 
 // How fast each need grows per second, and how much each cat enjoys acting on it.
 const STACK = {
@@ -39,26 +39,20 @@ const HEAP = {
 
 const ASLEEP = ['curl', 'sleep', 'together'];
 // What a new room keeps from the one before.
-const KEPT_SKY: (keyof Sky)[] = ['hour', 'rise', 'set', 'dark', 'nextBird', 'nextPrank', 'nextDance', 'lastPrank', 'leaves', 'age', 'screen', 'pad', 'calm'];
-// Where the octopus spits each cat out.
+const KEPT: (keyof RoomState)[] = ['hour', 'rise', 'set', 'dark', 'nextBird', 'nextPrank', 'nextDance', 'lastPrank', 'leaves', 'age', 'screen', 'pad', 'calm'];
 // Where each cat is spat out to, either side of the rug.
 const landings = ({ rug }: Home): Point[] => [[rug[0] + 44, 113], [rug[0] - 40, 120]];
 // The closest two cats may start on the floor.
 const APART = 36;
 
 function makeCat(scene: Home, coat: Coat, nature: Nature, at: Point, needs?: Needs) {
-  const cat = embody({
-    scene, coat, nature,
+  return new Cat({
+    scene, coat, nature, at, pose: 'sit', nextStare: between(5, 15),
     needs: { sleepy: 0.2, curious: 0.5, playful: 0.3, dirty: 0.2, social: 0.3, litter: 0.1, ...needs },
-    last: null, seen: {},
-    nextStare: between(5, 15), stare: 0,
-  }, at, 'sit');
-  // Read by the page's tests.
-  return Object.defineProperty(cat, 'swallowed', { get: () => cat.hidden, enumerable: true });
+  });
 }
 
-// Everything in the room that changes besides the cats: the hour, and what the gadgets are up to.
-function makeSky(): Sky {
+function makeRoomState(): RoomState {
   return {
     hour: 12, rise: 7, set: 17, monitor: slideshow, nextBird: between(40, 120), cycling: 0, odor: 0,
     nextPrank: between(60, 200), nextDance: between(20, 60), lastPrank: null, dark: false, lamp: follows,
@@ -76,21 +70,21 @@ function makePair(home: Home): [Cat, Cat] {
   const stack = makeCat(home, coats.tabby, STACK, home.room.extras ? [212, 116] : [150, 116]);
   const heap = makeCat(home, coats.gray, HEAP, home.places.top.at, { sleepy: 0.6 });
   heap.show('sleep');
-  placeAt(heap, 'top', ...home.places.top.at);
-  pairUp(stack, heap);
+  whereaboutsOf(heap).startAt('top', ...home.places.top.at);
+  Cat.pairUp(stack, heap);
   return [stack, heap];
 }
 
-function startDay([stack, heap]: [Cat, Cat], sky: Sky) {
-  stack.begin(live(stack, sky, (cat: Cat) => sit(cat, 2)));
-  heap.begin(live(heap, sky, function* (cat: Cat): Plan {
+function startDay([stack, heap]: [Cat, Cat], roomState: RoomState) {
+  stack.begin(live(stack, roomState, (cat: Cat) => sit(cat, 2)));
+  heap.begin(live(heap, roomState, function* (cat: Cat): Plan {
     yield* sleepIn(cat);
     cat.needs.sleepy = 0;
   }));
 }
 
 // Puts a cat about where she was in another room: on the same perch if this room has it, or on the floor nearby.
-function carryOver(cat: Cat, was: Cat, sky: Sky) {
+function carryOver(cat: Cat, was: Cat, roomState: RoomState) {
   const { floor, places } = cat.scene;
   const seat = !was.tossed && was.perch ? places[was.perch] : undefined;
   const perch = seat ? was.perch : null;
@@ -100,10 +94,10 @@ function carryOver(cat: Cat, was: Cat, sky: Sky) {
   const pose = asleep ? 'sleep' : !perch && upright(was.pose) ? 'stand' : 'sit';
   const { facing, needs, last } = was;
   Object.assign(cat, { needs, last });
-  placeAt(cat, perch, x, y);
+  whereaboutsOf(cat).startAt(perch, x, y);
   cat.snapTo(facing);
   cat.show(pose, 0);
-  cat.begin(live(cat, sky, function* (cat: Cat): Plan {
+  cat.begin(live(cat, roomState, function* (cat: Cat): Plan {
     if (perch === 'plush') {
       cat.act.pressure = 6;
       cat.snapTo(-1);
@@ -115,11 +109,11 @@ function carryOver(cat: Cat, was: Cat, sky: Sky) {
   }));
 }
 
-function carryAllOver({ home: { floor }, cats: [stack, heap], sky }: Show, before: Before) {
-  Object.assign(sky, Object.fromEntries(KEPT_SKY.map((key) => [key, before.sky[key]])));
-  sky.lamp = unknocked(before.sky.lamp);
-  carryOver(stack, before.cats[0], sky);
-  carryOver(heap, before.cats[1], sky);
+function carryAllOver({ home: { floor }, cats: [stack, heap], roomState }: Show, before: Before) {
+  Object.assign(roomState, Object.fromEntries(KEPT.map((key) => [key, before.roomState[key]])));
+  roomState.lamp = unknocked(before.roomState.lamp);
+  carryOver(stack, before.cats[0], roomState);
+  carryOver(heap, before.cats[1], roomState);
   if (floored(stack) && floored(heap) && Math.abs(stack.x - heap.x) < APART) {
     setAt(heap, stack.x - APART >= floor.left ? stack.x - APART : stack.x + APART, heap.y);
   }
@@ -130,13 +124,13 @@ function giveHeart(cat: Cat) {
   cat.needs.social *= 0.6;
 }
 
-function pet({ sky, matic }: Show, cat: Cat) {
+function pet({ roomState, matic }: Show, cat: Cat) {
   if (matic.active) {
     giveHeart(cat);
     matic.interrupt();
     return;
   }
-  if (sky.octopus.kind === 'swallowing' || cat.tossed || AIRBORNE[cat.pose] || DEPTH_JUMPS.includes(cat.pose)) return;
+  if (roomState.octopus.kind === 'swallowing' || cat.tossed || AIRBORNE[cat.pose] || DEPTH_JUMPS.includes(cat.pose)) return;
   giveHeart(cat);
   const pettable = upright(cat.pose) || RESTING.includes(cat.pose);
   cat.pet(pettable ? (pause) => {
@@ -147,10 +141,10 @@ function pet({ sky, matic }: Show, cat: Cat) {
 }
 
 // The octopus on the sofa swallows both cats and spits them back out.
-function gulp({ home, cats, sky, matic }: Show) {
-  if (sky.octopus.kind === 'swallowing') return;
+function gulp({ home, cats, roomState, matic }: Show) {
+  if (roomState.octopus.kind === 'swallowing') return;
   if (matic.active) matic.reset();
-  for (const leaf of Object.values(sky.leaves)) leaf.pose = null;
+  for (const leaf of Object.values(roomState.leaves)) leaf.pose = null;
   for (const cat of cats) {
     cat.heart = 0;
     cat.stopPetting();
@@ -160,33 +154,33 @@ function gulp({ home, cats, sky, matic }: Show) {
     squash: 0, mouth: 0, wind: 0, look: [0, 0], from: 0, blink: false, prey: null, cheeks: [0, 0],
     landings: new Map(cats.map((cat, i) => [cat, landings(home)[i]])), spat: new Set(),
   };
-  sky.lamp = unknocked(sky.lamp);
+  roomState.lamp = unknocked(roomState.lamp);
   for (const cat of cats) {
-    cat.dismiss();
+    cat.endMeeting();
     freeze(cat);
     const was = { grounded: floored(cat), pressure: cat.act.pressure ?? 0 };
-    cat.begin(live(cat, sky, (cat: Cat) => swallowed(cat, swallow, was)), 'swallowed');
+    cat.begin(live(cat, roomState, (cat: Cat) => swallowed(cat, swallow, was)), 'swallowed');
     cat.act.plan!.next();
   }
-  const plan = gulping(sky, swallow, cats);
-  sky.octopus = { kind: 'swallowing', swallow, plan };
+  const plan = gulping(roomState, swallow, cats);
+  roomState.octopus = { kind: 'swallowing', swallow, plan };
   plan.next();
 }
 
-function tickGadgets({ room }: Home, sky: Sky, dt: number) {
-  sky.monitor = monitorAfter(sky.monitor, dt);
-  sky.cycling = Math.max(0, sky.cycling - dt);
-  sky.odor = Math.max(0, sky.odor - dt);
-  for (const leaf of Object.values(sky.leaves)) {
+function tickGadgets({ room }: Home, roomState: RoomState, dt: number) {
+  roomState.monitor = monitorAfter(roomState.monitor, dt);
+  roomState.cycling = Math.max(0, roomState.cycling - dt);
+  roomState.odor = Math.max(0, roomState.odor - dt);
+  for (const leaf of Object.values(roomState.leaves)) {
     if (leaf.age !== null && (leaf.age += dt) >= LEAF_LIFE) leaf.age = null;
   }
-  sky.nextPrank -= dt;
-  sky.nextDance -= dt;
-  sky.printer = printerAfter(sky.printer, dt);
+  roomState.nextPrank -= dt;
+  roomState.nextDance -= dt;
+  roomState.printer = printerAfter(roomState.printer, dt);
   // The birds wait for a logo to fade out before they cut in.
-  const birdsWait = sky.monitor.kind === 'slideshow' && !canCutIn(sky.screen, sky.calm);
-  if (room.desk && (sky.nextBird -= dt) < 0 && sky.monitor.kind !== 'off' && !birdsWait) {
-    [sky.monitor, sky.nextBird] = [playBirds(between(50, 80)), between(200, 400)];
+  const birdsWait = roomState.monitor.kind === 'slideshow' && !canCutIn(roomState.screen, roomState.calm);
+  if (room.desk && (roomState.nextBird -= dt) < 0 && roomState.monitor.kind !== 'off' && !birdsWait) {
+    [roomState.monitor, roomState.nextBird] = [playBirds(between(50, 80)), between(200, 400)];
   }
 }
 
@@ -194,19 +188,19 @@ function tickGadgets({ room }: Home, sky: Sky, dt: number) {
 // How long an arrow stays lit after it's let go, in seconds.
 const LIT = 0.12;
 
-function pressPad({ room }: Home, cats: Cat[], sky: Sky, { held, tapped }: Presses, dt: number) {
+function pressPad({ room }: Home, cats: Cat[], roomState: RoomState, { held, tapped }: Presses, dt: number) {
   const panels = (spots: number[][]) => spots.map(([x, y]) => panelAt(x - room.tvIn, y));
   const down = panels([...cats.flatMap(soles), ...held]), struck = panels(tapped);
-  sky.pad = litArrows.map((arrow, i) => down.includes(arrow) ? LIT : Math.max(0, (struck.includes(arrow) ? LIT : sky.pad[i]) - dt));
+  roomState.pad = litArrows.map((arrow, i) => down.includes(arrow) ? LIT : Math.max(0, (struck.includes(arrow) ? LIT : roomState.pad[i]) - dt));
 }
 
 // Time passes on the monitor and the pad even while the cats hold still.
-function watch({ home, cats, sky }: Show, dt: number, presses: Presses) {
-  sky.age += dt;
-  const { kind } = sky.monitor;
+function watch({ home, cats, roomState }: Show, dt: number, presses: Presses) {
+  roomState.age += dt;
+  const { kind } = roomState.monitor;
   const shows = kind === 'birds' ? 'birds' : kind === 'slideshow' && home.room.desk ? 'slideshow' : 'nothing';
-  sky.screen = screenAfter(sky.screen, dt, shows, sky.calm);
-  pressPad(home, cats, sky, presses, dt);
+  roomState.screen = screenAfter(roomState.screen, dt, shows, roomState.calm);
+  pressPad(home, cats, roomState, presses, dt);
 }
 
 function tickCat(cat: Cat, matic: Matic, dt: number) {
@@ -215,36 +209,36 @@ function tickCat(cat: Cat, matic: Matic, dt: number) {
     [cat.stare, cat.nextStare] = [between(4, 7), between(20, 35)];
   }
   for (const need in cat.needs) cat.needs[need] = Math.min(1, cat.needs[need] + cat.nature.grows[need] * dt);
-  cat.heart = Math.max(0, (cat.heart ?? 0) - dt);
+  cat.heart = Math.max(0, cat.heart - dt);
   if (matic.active) return;
   if (!cat.purr(dt)) cat.act.plan!.next(dt);
 }
 
 function step(show: Show, dt: number, presses: Presses) {
-  const { home, cats, sky, matic } = show;
-  if (sky.octopus.kind === 'swallowing') sky.octopus.plan.next(dt);
+  const { home, cats, roomState, matic } = show;
+  if (roomState.octopus.kind === 'swallowing') roomState.octopus.plan.next(dt);
   else if (matic.step(dt)) {
     // Matic has finished, so the cats pick up from where it left them.
-    for (const cat of cats) cat.begin(live(cat, sky, (cat: Cat) => hold(cat, cat.pose, 0.4)));
+    for (const cat of cats) cat.begin(live(cat, roomState, (cat: Cat) => hold(cat, cat.pose, 0.4)));
   }
-  tickGadgets(home, sky, dt);
+  tickGadgets(home, roomState, dt);
   for (const cat of cats) tickCat(cat, matic, dt);
   watch(show, dt, presses);
 }
 
-// Starts the cats in a room. `before` is the cats and sky of the room they're leaving, if any.
+// Starts the cats in a room. `before` is the cats and state of the room they're leaving, if any.
 export function makeCats(name: RoomName = 'full', before: Before | null = null) {
-  const home = homeOf(name), sky = makeSky(), cats = makePair(home);
-  const show: Show = { home, cats, sky, matic: makeMatic(cleaningRoute(home), cats, sky) };
-  startDay(cats, sky);
+  const home = homeOf(name), roomState = makeRoomState(), cats = makePair(home);
+  const show: Show = { home, cats, roomState, matic: makeMatic(cleaningRoute(home), cats, roomState) };
+  startDay(cats, roomState);
   if (before) carryAllOver(show, before);
   for (const cat of show.cats) cat.act.plan!.next();
   return {
     get home() { return show.home; },
     cats: show.cats,
-    sky,
+    roomState,
     matic: show.matic,
-    asks: () => listAsks(show.home, sky),
+    asks: () => listAsks(show.home, roomState),
     ask: (name: string, cat: Cat) => ask(show, name, cat),
     pet: (cat: Cat) => pet(show, cat),
     gulp: () => gulp(show),

@@ -1,14 +1,15 @@
 // One clock owns both cats for this encounter. A new scene gets its own
 // clock and parking position.
 import { FACINGS } from '../art/matic.ts';
-import { placeAt } from '../cat/body.ts';
-import { between, depthOf, face, FPS, play, setAt } from '../cat/moves.ts';
+import { whereaboutsOf } from '../cat/cat.ts';
+import { between, face, FPS, play, setAt } from '../cat/moves.ts';
 import { clean, lid } from './trip.ts';
 import type { Bot, Route, Trip } from './trip.ts';
-import type { Cat, Plan, Point, Sky } from '../types.ts';
+import type { Cat } from '../cat/cat.ts';
+import type { Plan, Point, RoomState } from '../types.ts';
 
 export type Matic = ReturnType<typeof makeMatic>;
-export function makeMatic(route: Route, cats: Cat[], sky: Sky) {
+export function makeMatic(route: Route, cats: Cat[], roomState: RoomState) {
   // The same choreography works from either end of a scene. Only the
   // travel across the floor changes sign, never the perspective of the room.
   const outward = route.pickup < route.dock[0] ? -1 : 1;
@@ -30,7 +31,7 @@ export function makeMatic(route: Route, cats: Cat[], sky: Sky) {
     if (out) for (const c of cats) {
       if (c.claims.includes('matic')) {
         c.act.reserved = [];
-        placeAt(c, null, c.x, bot.y);
+        whereaboutsOf(c).startAt(null, c.x, bot.y);
       }
       Object.assign(c.act, { going: null, doing: null });
       c.halt();
@@ -43,7 +44,7 @@ export function makeMatic(route: Route, cats: Cat[], sky: Sky) {
     const start: Point = ride ? [route.pickup - 35*outward, route.front + 1] : [route.pickup - 7*outward, route.lane];
     const trip: Trip = { customer, watcher: customer.other, ride, demo, start };
     for (const c of cats) {
-      c.dismiss();
+      c.endMeeting();
       Object.assign(c.act, { calm: false, going: null, doing: 'matic' });
       if (demo) {
         setAt(c, ...(c === customer ? start : route.lookout));
@@ -55,20 +56,16 @@ export function makeMatic(route: Route, cats: Cat[], sky: Sky) {
     out.plan.next();
   }
 
-  // The trip's script keeps its working in `bot`. What it comes to is written to the sky after every change, and
+  // The trip's script keeps its working in `bot`. What it comes to is written to the room after every change, and
   // that record is all the picture sees.
   function record() {
     const { x, y, dip, travel, touching, view, wobble } = bot;
     const at = { x, y, dip, travel, touching, facing: FACINGS[view >> 1], turning: view % 2 === 1 };
-    sky.matic = !out ? { kind: 'docked' }
+    roomState.matic = !out ? { kind: 'docked' }
       : bot.rider ? { kind: 'carrying', ...at, rider: bot.rider, seatView: bot.seatView ?? view, wobble }
       : { kind: 'cleaning', ...at };
   }
   record();
-
-  function depth(cat: Cat) {
-    return cat === bot.rider || cat === bot.touching ? bot.y : depthOf(cat);
-  }
 
   function* swipe(other: Cat): Plan {
     yield* play(other, 'bat', 13);

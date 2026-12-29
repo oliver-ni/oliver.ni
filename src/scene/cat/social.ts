@@ -1,8 +1,8 @@
 // What cats do on their own or with each other, in any scene. See moves.ts for what a scene is.
 import type { PoseName } from '../art/cats.ts';
-import { chasing, greeting } from './body.ts';
 import { between, clamp, face, go, groom, hold, inside, jump, play, setAt, sit, startle, walk } from './moves.ts';
-import type { Cat, Plan, Point } from '../types.ts';
+import type { Cat } from './cat.ts';
+import type { Plan, Point } from '../types.ts';
 
 // Settles from sitting or standing into a pose, holds it, and gets up again.
 export function* loaf(cat: Cat, seconds: number): Plan {
@@ -37,11 +37,11 @@ export function* approach(cat: Cat, react: (them: Cat) => Plan<unknown>): Plan<b
   const { other } = cat;
   if (!(yield* go(cat, null)) || !other.act.calm) return false;
   const meeting = { met: false };
-  const invited = cat.invite(chasing(cat, function* (them: Cat): Plan {
+  const invited = cat.invite('chase', function* (them: Cat): Plan {
     yield* face(them, cat.x - them.x);
     yield* sit(them, 12, () => meeting.met);
     yield* react(them);
-  }));
+  });
   if (!invited) return false;
   // Creep up, wiggle, then pounce just short of it.
   yield* walk(cat, () => beside(cat, 90));
@@ -61,14 +61,14 @@ export function* greet(cat: Cat): Plan {
   // Both noses are 17 pixels forward. The caller runs a single clock
   // once the other cat has finished standing up and turning to meet her.
   let ready = false, done = false;
-  const invited = cat.invite(greeting(cat, function* (them: Cat): Plan {
+  const invited = cat.invite('greet', function* (them: Cat): Plan {
     yield* face(them, beside(cat, 35)[0] - them.x);
     them.show('stand');
     them.show(them.pose, 0);
     ready = true;
     while (!done) yield;
     yield* relax(them);
-  }));
+  });
   if (!invited) return;
   yield* walk(cat, () => beside(cat, 35), 'walk', true);
   while (!ready) yield;
@@ -92,7 +92,7 @@ export function* greet(cat: Cat): Plan {
     yield* pair('rub', 4, 4, 0.20);
   }
   done = true;
-  cat.leave();
+  cat.endOwnMeeting();
   cat.needs.social = other.needs.social = 0;
   if (Math.random() < 0.3) cat.needs.playful += 0.3;
   yield* relax(cat);
@@ -126,7 +126,7 @@ export function* chase(cat: Cat): Plan {
     }
   }
   // The chase is over; each settles down on her own.
-  cat.leave();
+  cat.endOwnMeeting();
   if (pounced) {
     yield* makeRoom(cat);
     yield* face(cat, other.x - cat.x);

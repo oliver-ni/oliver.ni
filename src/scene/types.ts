@@ -1,8 +1,9 @@
 // The shapes everything else is written against. Each state is a union of variants tagged by `kind`.
 import type { Coat, Drawing, PoseName } from './art/cats.ts';
+import type { Cat } from './cat/cat.ts';
 import type { MaticState } from './matic/state.ts';
 import type { Screen } from './monitor/slideshow.ts';
-import type { Home, PerchName } from './room/layout.ts';
+import type { PerchName } from './room/layout.ts';
 
 export type Point = [x: number, y: number];
 export type Rgb = number[];
@@ -57,7 +58,7 @@ export type Step = Readonly<{ cells: Drawing; feet: (Point | null)[]; normal: Dr
 // ── What she's doing ────────────────────────────────────────────────────────────────────────────────────────────
 
 /** Something a cat does: a function that makes the plan for it. */
-export type Act = (cat: Cat, sky: Sky) => Plan<unknown>;
+export type Act = (cat: Cat, roomState: RoomState) => Plan<unknown>;
 export type Doing = {
   plan: Plan<unknown> | null; doing: string | null; reserved: SpotName[]; calm: boolean; going: Point | null;
   pressure?: number;
@@ -69,7 +70,6 @@ export type Cuddle = Readonly<{
   kind: 'cuddle'; joiner: Cat | null; sleeper: Cat; stirring: boolean; nest: Nest | null; left: Cat | null;
 }>;
 export type Interaction = Meeting | Cuddle;
-/** The drawing of the basket with one or both cats in it. */
 /** A dot of the shared curl, and whose fur it is. */
 export type NestCell = [x: number, y: number, rgb: Rgb, coat: Coat];
 /** The two cats curled up as one drawing. `behind` is what's left when the cat in front goes. */
@@ -98,88 +98,6 @@ export type Scene = Readonly<{
 export type Needs = Record<string, number>;
 /** A cat's temperament: how fast each need grows, how much she enjoys acting on it, and her habits. */
 export type Nature = Readonly<{ grows: Needs; likes: Record<string, number>; yawns: number; paws: number; wide: number }>;
-export interface Cat {
-  readonly scene: Home;
-  readonly coat: Coat;
-  readonly nature: Nature;
-  readonly other: Cat;
-  needs: Needs;
-  stare: number;
-  heart: number;
-  heartFrom: Point | null;
-  last: Act | null;
-  seen: Record<string, number>;
-  nextStare: number;
-
-  readonly body: Body;
-  readonly stance: Stance;
-  // Read from her body and stance.
-  readonly x: number;
-  readonly y: number;
-  readonly at: Readonly<{ across: number; depth: number; height: number }>;
-  readonly perch: SpotName | null;
-  readonly ground: number | undefined;
-  readonly holder: Carry | null;
-  /** Thrown about by the octopus, in the air or inside it. */
-  readonly tossed: boolean;
-  readonly hidden: boolean;
-  readonly petted: boolean;
-  readonly nodding: boolean;
-  readonly pose: PoseName;
-  readonly frame: number;
-  readonly facing: number;
-  readonly heading: number;
-  readonly step: Step | null;
-  readonly bearing: number | null;
-
-  // Read from what she's doing.
-  act: Doing;
-  pair: { together: Interaction | null };
-  readonly claims: SpotName[];
-  readonly doing: string | null;
-  readonly cuddling: boolean;
-  readonly wanted: boolean;
-
-  // The only ways her place changes.
-  moveTo(x: number, y: number): void;
-  rehome(scene: Cat['scene']): void;
-
-  // The only ways her stance changes.
-  show(pose?: PoseName, frame?: number): void;
-  pivotTo(heading: number, flipped?: boolean): void;
-  snapTo(side: number): void;
-  stride(gait: Gait, view: number, frame: number, bearing: number, step: Step): void;
-  halt(): void;
-
-  pet(start: ((pause: Petting) => Plan) | null): void;
-  stopPetting(): void;
-  purr(dt: number): boolean;
-
-  begin(plan: Plan<unknown> | null, doing?: string | null): void;
-  ask(act: Act): void;
-  invite(meeting: Meeting): boolean;
-  next(): Act | null;
-  leave(): void;
-  dismiss(): void;
-  part(): void;
-}
-
-/**
- * The changes from one place to another. They aren't on `Cat`, so an act can't start a jump and leave it unfinished:
- * only the whole movements ask for them (`changesOf` in body.ts), and each of those ends on the floor or a spot.
- */
-export interface PlaceChanges {
-  leap(to: SpotName | null, over?: Over | null): void;
-  takeOff(shadow: number | undefined): void;
-  land(): void;
-  stepInto(spot: SpotName): void;
-  stepOut(): void;
-  carriedBy(by: Carry): void;
-  setDown(): void;
-  /** Puts her somewhere outright, whatever she was in the middle of. For setting a room up. */
-  startAt(spot: SpotName | null, x: number, y: number): void;
-}
-
 // ── The room's gadgets ──────────────────────────────────────────────────────────────────────────────────────────
 
 export type Monitor =
@@ -211,7 +129,8 @@ export type Leaf = { age: number | null; pose: 'pull' | 'lift' | 'settle' | null
 export type Presses = { held: Point[]; tapped: Point[] };
 export const NO_PRESSES: Presses = { held: [], tapped: [] };
 
-export interface Sky {
+/** Everything in the room that changes besides the cats: the hour, and what the gadgets are up to. */
+export interface RoomState {
   hour: number; rise: number; set: number; dark: boolean;
   monitor: Monitor; printer: Printer; lamp: Lamp;
   nextBird: number; nextPrank: number; nextDance: number; lastPrank: Act | null;

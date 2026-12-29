@@ -1,6 +1,6 @@
 // A cat sat on Matic's lid, seen from every side.
 import { CENTRE, coats, HEIGHT, posesFor, wideFor } from './cats.ts';
-import type { Cat } from '../types.ts';
+import type { Cat } from '../cat/cat.ts';
 
 // The chin comes down over the bib. Keep the crown, eyes and nose together
 // during a wobble and let the shoulders follow by half as much.

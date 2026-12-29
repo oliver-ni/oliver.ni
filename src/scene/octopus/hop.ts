@@ -1,13 +1,14 @@
 // How a cat gets on and off the octopus.
 import type { PoseName } from '../art/cats.ts';
-import { changesOf } from '../cat/body.ts';
+import { whereaboutsOf } from '../cat/cat.ts';
 import { setAt } from '../cat/moves.ts';
-import type { Cat, Plan } from '../types.ts';
+import type { Cat } from '../cat/cat.ts';
+import type { Plan } from '../types.ts';
 
 // A short, low hop under the glass shade. The paws and crown share
 // a timeline so neither gets a tick ahead when the frame rate dips.
 export function* plushHop(cat: Cat, up: boolean, fps: number): Plan {
-  changesOf(cat).leap(up ? 'plush' : 'couch');
+  whereaboutsOf(cat).leap(up ? 'plush' : 'couch');
   let wait = 0;
   function* show(pose: PoseName, frame: number, x: number, y: number, pressure: number, ticks = 1): Plan {
     cat.show(pose, frame);
@@ -32,7 +33,7 @@ export function* plushHop(cat: Cat, up: boolean, fps: number): Plan {
     yield* show('plushHop', 0, 127, 74, 6, 4);
     yield* show('sitdown', 1, 126, 74, 6, 3);
     yield* show('sit', 0, 125, 74, 6, 2);
-    changesOf(cat).land();
+    whereaboutsOf(cat).land();
     return;
   }
 
@@ -50,7 +51,7 @@ export function* plushHop(cat: Cat, up: boolean, fps: number): Plan {
   yield* show('plushHop', 3, 140, 72, -2);
   yield* show('plushHop', 3, 142, 74, -1);
   yield* show('plushHop', 4, 145, 78, 0);
-  changesOf(cat).land();
+  whereaboutsOf(cat).land();
   yield* show('plushHop', 1, 146, 81, 2, 2);
   yield* show('plushHop', 0, 146, 81, 0, 2);
   yield* show('stand', 0, 146, 81, -1, 2);

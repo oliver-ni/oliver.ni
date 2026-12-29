@@ -19,7 +19,8 @@ import { bird, cycling, drum, inDrum, lampOff, litArrows, monitorBlink, monitorO
 import { leafStage, LEAVES, REGROWING } from './room/plant.ts';
 import { TABLE_DEPTH, wisps } from './room/table.ts';
 import type { Stage } from './stage.ts';
-import type { Cat, Point, Rgb, Tossed } from './types.ts';
+import type { Cat } from './cat/cat.ts';
+import type { Point, Rgb, Tossed } from './types.ts';
 
 // The canvas is as wide as the room's, so the browser scales both the same way. Only the middle is drawn on.
 // Room columns run from -EDGE to past the plant, so the spread-out room has somewhere to go.
@@ -39,14 +40,13 @@ type Lighting = NonNullable<Stage['base']>;
 const glowOf = ({ from, to, mix }: Lighting) => from.glow + (to.glow - from.glow) * mix;
 
 // The lamp comes on at sunset, unless a visitor or a cat has switched it.
-export const lampIsOn = ({ show: { sky }, base }: Stage) => lampLit(sky.lamp, glowOf(base!) > 0);
+export const lampIsOn = ({ show: { roomState }, base }: Stage) => lampLit(roomState.lamp, glowOf(base!) > 0);
 
-// Returns the function that draws the current frame. `stage` holds the cats, the sky and the light to draw them in.
+// Returns the function that draws the current frame. `stage` holds the cats, the room's state and the light to draw them in.
 export function makePicture(canvas: HTMLCanvasElement, stage: Stage) {
-  const { still } = stage;
   // The room can change under the picture, so it's looked up each time.
   const home = () => stage.show.home;
-  const sky = () => stage.show.sky;
+  const roomState = () => stage.show.roomState;
   const context = canvas.getContext('2d')!;
   const image = context.createImageData(WIDTH, canvas.height);
   const darkRoom = document.querySelector<HTMLElement>('#dark')!;
@@ -72,10 +72,10 @@ export function makePicture(canvas: HTMLCanvasElement, stage: Stage) {
   }
 
   function startFrame() {
-    const { sky } = stage.show;
+    const { roomState } = stage.show;
     const glow = glowOf(stage.base!);
     const lampOn = lampIsOn(stage);
-    const unlit = !lampOn && sky.dark;
+    const unlit = !lampOn && roomState.dark;
     lampButton.ariaPressed = String(lampOn);
     darkRoom.style.visibility = unlit ? 'visible' : 'hidden';
     const now = unlit ? { from: times.dark, to: times.dark, mix: 0 } : stage.base!;
@@ -85,11 +85,11 @@ export function makePicture(canvas: HTMLCanvasElement, stage: Stage) {
 
   // These are real photos, so they sit under the canvas at full resolution and the cats still pass in front.
   function showPhoto(screen: Screen, showing: boolean) {
-    if (showing && !photo.children.length && photosSoon(screen, sky().calm)) {
+    if (showing && !photo.children.length && photosSoon(screen, roomState().calm)) {
       const src = (name: string) => `/home/crab/${name}.webp`;
       photo.append(...photos.map(([name]) => Object.assign(new Image(), { src: src(name), alt: '' })));
     }
-    const up = showing ? photoAt(screen, sky().calm) : null;
+    const up = showing ? photoAt(screen, roomState().calm) : null;
     photo.hidden = !up;
     if (!up) return;
     for (const [i, image] of ([...photo.children] as HTMLElement[]).entries()) image.style.opacity = String(i === up.index ? up.opacity : 0);
@@ -98,9 +98,9 @@ export function makePicture(canvas: HTMLCanvasElement, stage: Stage) {
   // The display links to whatever it shows, unless the cats have it showing something else.
   function drawMonitor() {
     if (!link) return;
-    const { sky } = stage.show;
-    const showing = !!home().room.desk && sky.monitor.kind === 'slideshow';
-    const { screen, calm } = sky;
+    const { roomState } = stage.show;
+    const showing = !!home().room.desk && roomState.monitor.kind === 'slideshow';
+    const { screen, calm } = roomState;
     link.hidden = !showing;
     showPhoto(screen, showing);
     if (!showing) return;
@@ -112,11 +112,11 @@ export function makePicture(canvas: HTMLCanvasElement, stage: Stage) {
   }
 
   function drawTricks() {
-    const { sky } = stage.show;
+    const { roomState } = stage.show;
     const { glow, lampOn } = frame;
-    const { monitor, printer } = sky;
+    const { monitor, printer } = roomState;
     if (monitor.kind === 'birds') {
-      const shown = Math.min(1, sky.screen.birdAge / FADE, monitor.left / FADE);
+      const shown = Math.min(1, roomState.screen.birdAge / FADE, monitor.left / FADE);
       const flap = bird[BIRD_FRAMES[Math.floor(monitor.left * 3) % BIRD_FRAMES.length]];
       for (const [x, y, rgb] of flap) dab(x + home().room.deskIn, y, rgb.map((v: number) => v * shown));
     }
@@ -133,24 +133,24 @@ export function makePicture(canvas: HTMLCanvasElement, stage: Stage) {
 
   function drawPad() {
     for (const [i, arrow] of litArrows.entries()) {
-      if (sky().pad[i] > 0) for (const [x, y, rgb] of arrow.cells) plot(x + home().room.tvIn, y, rgb);
+      if (roomState().pad[i] > 0) for (const [x, y, rgb] of arrow.cells) plot(x + home().room.tvIn, y, rgb);
     }
   }
 
   function drawAir() {
-    const { sky } = stage.show;
+    const { roomState } = stage.show;
     const { now } = frame;
-    if (sky.cycling > 0) for (const [x, y, rgb] of cycling) dab(x, y, rgb);
-    if (!home().room.extras || !(sky.odor > 0)) return;
+    if (roomState.cycling > 0) for (const [x, y, rgb] of cycling) dab(x, y, rgb);
+    if (!home().room.extras || !(roomState.odor > 0)) return;
     // Keep the single-pixel lines visible against the window at night.
     const tint = { from: soften(now.from, 1.7), to: soften(now.to, 1.7) };
-    for (const [x, y, rgb] of odor(odorDuration - sky.odor)) dab(x, y, rgb, tint);
+    for (const [x, y, rgb] of odor(odorDuration - roomState.odor)) dab(x, y, rgb, tint);
   }
 
   function drawPlant() {
     if (!home().room.extras) return;
     const parts = LEAVES.map((side) => {
-      const { age, pose } = stage.show.sky.leaves[side];
+      const { age, pose } = stage.show.roomState.leaves[side];
       const leaf = age === null ? pose ?? 'whole' : leafStage(age) ?? 'whole';
       return [home().plant[side][leaf], REGROWING.some(([name]) => name === leaf) && home().plant[side].floor];
     });
@@ -180,8 +180,8 @@ export function makePicture(canvas: HTMLCanvasElement, stage: Stage) {
   }
 
   function drawOctopus() {
-    const { cats, sky } = stage.show;
-    const { octopus: plushie } = sky;
+    const { cats, roomState } = stage.show;
+    const { octopus: plushie } = roomState;
     plush.toggleAttribute('data-gulping', plushie.kind === 'swallowing');
     const squash = squashOf(cats);
     frame.plushCells = plushFrames.get(squash)!.mask;
@@ -303,7 +303,7 @@ export function makePicture(canvas: HTMLCanvasElement, stage: Stage) {
     layers.splice(front < 0 ? layers.length : front, 0, 'matic');
     // Draw the wisps over the seat but under anyone crossing in front.
     let mistPending = home().room.printer;
-    const mist = () => wisps(image, EDGE, sky().calm ? 0 : sky().age, frame.glow);
+    const mist = () => wisps(image, EDGE, roomState().calm ? 0 : roomState().age, frame.glow);
     for (const body of layers) {
       // Matic never goes behind the table.
       const row = body === 'matic' ? TABLE_DEPTH : depthBy(matic, body);
@@ -359,7 +359,7 @@ export function makePicture(canvas: HTMLCanvasElement, stage: Stage) {
 
   return function draw() {
     if (!stage.base) return;
-    frame = { ...startFrame(), matic: sky().matic, plushCells: new Set() };
+    frame = { ...startFrame(), matic: roomState().matic, plushCells: new Set() };
     image.data.fill(0);
     drawMonitor();
     drawTricks();

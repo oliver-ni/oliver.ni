@@ -10,8 +10,10 @@
 //   detour   optional, moves the row she's walking to around something.
 import { anchors, CENTRE, coats, HEIGHT, plantStep, posesFor, wideFor } from '../art/cats.ts';
 import type { Cell, PoseName } from '../art/cats.ts';
-import { changesOf, facingOf, gaitPose, views } from './body.ts';
-import type { Cat, Gait, Over, Plan, Point, Spot, SpotName, Spots } from '../types.ts';
+import { whereaboutsOf } from './cat.ts';
+import { facingOf, gaitPose, views } from './stance.ts';
+import type { Cat } from './cat.ts';
+import type { Gait, Over, Plan, Point, Spot, SpotName, Spots } from '../types.ts';
 
 export const FPS = 24;
 
@@ -363,7 +365,7 @@ export function middle(cat: Cat, pose: PoseName, frame: number) {
 export function* jump(cat: Cat, [x, y]: Point, quick = false, passing = false, landing: SpotName | null = cat.perch, over: Over | null = null): Plan {
   const { places } = cat.scene;
   const shadowed = !cat.perch || !landing || landing === cat.perch;
-  changesOf(cat).leap(landing, over);
+  whereaboutsOf(cat).leap(landing, over);
   const view = contactView(cat);
   const reverse = quick && (cat.perch && places[cat.perch]?.rebound) && view % 4 === 0 && (x - cat.x) * cat.facing < 0;
   if (view === 2 || view === 6) {
@@ -376,7 +378,7 @@ export function* jump(cat: Cat, [x, y]: Point, quick = false, passing = false, l
   const start: Point = [cat.x, cat.y];
   const rise = start[1] - y;
   // The floor she takes off from or lands on, if either end is the floor.
-  changesOf(cat).takeOff(shadowed ? Math.round(rise > 0 ? start[1] : y) : undefined);
+  whereaboutsOf(cat).takeOff(shadowed ? Math.round(rise > 0 ? start[1] : y) : undefined);
   const kind = rise === 0 ? 'pounce' : rise > 0 ? 'up' : 'down';
   // Where the cat has to be for the paws carrying it to sit where they do when it's standing.
   const pinned = (pose: PoseName, frame: number, [px, py]: Point, [sx, sy]: number[]): Point => {
@@ -434,7 +436,7 @@ export function* jump(cat: Cat, [x, y]: Point, quick = false, passing = false, l
   const settle = passing ? LANDING[kind].slice(0, rise > 0 ? 1 : 2) : LANDING[kind];
   yield* planted(settle, [x, y], front, passing ? 0.4 : 1);
   setAt(cat, x, y);
-  changesOf(cat).land();
+  whereaboutsOf(cat).land();
 }
 
 // The four jumps seen from behind or in front, as clips. `gather` is the crouch a cat in a hurry skips, `push` the
@@ -492,7 +494,7 @@ export function* depthJump(cat: Cat, to: SpotName | null, quick = false, passing
   const turned = (i: number, side: number) => up ? (side > 0 ? 20 - i : 10 + i) : (side > 0 ? i : 10 - i);
   const direction = Math.sign(x - sx) || cat.facing;
   const shadowed = !cat.perch || !to;
-  changesOf(cat).leap(to, over);
+  whereaboutsOf(cat).leap(to, over);
   let wait = 0;
   function* show(name: PoseName | typeof TURN, frame: number, ticks: number, facing: number, px: number, py: number): Plan {
     if (name === TURN) cat.pivotTo(frame);
@@ -520,7 +522,7 @@ export function* depthJump(cat: Cat, to: SpotName | null, quick = false, passing
 
   // The receiving forepaw is two pixels past the middle of the seat.
   // Keep it fixed through the pull-up, then step onto the hind feet.
-  changesOf(cat).takeOff(shadowed ? Math.max(sy, y) : undefined);
+  whereaboutsOf(cat).takeOff(shadowed ? Math.max(sy, y) : undefined);
   function* pin(i: number, ticks: number, px: number, py: number, dx: number): Plan {
     const [ax, ay] = anchors[pose][i];
     yield* show(pose, i, ticks, direction, px + (CENTRE + dx - ax) * direction, py + HEIGHT - 1 - ay);
@@ -540,7 +542,7 @@ export function* depthJump(cat: Cat, to: SpotName | null, quick = false, passing
   for (const step of clip.push) yield* push(step[0], ticks(step));
   for (const [i, share, height] of clip.air) yield* fly(i, share, height(sy, y));
   for (const step of clip.land) yield* land(step[0], step[3], ticks(step));
-  changesOf(cat).land();
+  whereaboutsOf(cat).land();
   if (passing) return;
   // Finish the other half of the turn, facing what the place faces or the open floor.
   const exit = (to && places[to]?.faces) ?? direction;

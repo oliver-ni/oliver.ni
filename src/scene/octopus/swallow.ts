@@ -1,14 +1,15 @@
 import { CENTRE, HEIGHT, posesFor } from '../art/cats.ts';
 import { shapeOf } from '../art/octopus.ts';
-import { changesOf } from '../cat/body.ts';
+import { whereaboutsOf } from '../cat/cat.ts';
 import { leaveNest, nestOf } from '../cat/furniture.ts';
 import { eased, groom, LANDING, middle, setAt } from '../cat/moves.ts';
 import { resting } from '../room/gadgets.ts';
-import type { Cat, Plan, Point, Rgb, Sky, Swallow } from '../types.ts';
+import type { Cat } from '../cat/cat.ts';
+import type { Plan, Point, Rgb, RoomState, Swallow } from '../types.ts';
 
 // The octopus on the sofa, when it's clicked, inhales both cats, a cheek filling up with each one, then spits them out.
 // Each step changes the swallow, which the picture reads.
-export function* gulping(sky: Sky, state: Swallow, cats: Cat[]): Plan {
+export function* gulping(roomState: RoomState, state: Swallow, cats: Cat[]): Plan {
   const over = function* (seconds: number, set: (u: number) => void): Plan {
     for (let t = 0; t < seconds; t += yield) set(t / seconds);
     set(1);
@@ -61,7 +62,7 @@ export function* gulping(sky: Sky, state: Swallow, cats: Cat[]): Plan {
   }
   yield* turn([shapeOf(state).x, shapeOf(state).y]);
   yield* over(0.4, (u: number) => { state.squash = 0.16 * Math.cos(u * 14) * (1 - u); });
-  sky.octopus = resting;
+  roomState.octopus = resting;
 }
 
 // What a cat goes through meanwhile. In the air, (x, y) is the middle of the cat rather than its paws.
@@ -71,7 +72,7 @@ export function* swallowed(cat: Cat, state: Swallow, was: PulledFrom): Plan {
   const landing = state.landings.get(cat)!;
   // In the gust she's the octopus's to throw about: it says where she is, how small and which way up.
   const toss = (x: number, y: number, size: number, turn: number, fur: Map<string, Rgb> | null = null) =>
-    changesOf(cat).carriedBy({ kind: 'tossed', size, turn, fur, holds: () => [x, y, y] });
+    whereaboutsOf(cat).carriedBy({ kind: 'tossed', size, turn, fur, holds: () => [x, y, y] });
   const mouth = () => shapeOf(state).mouth;
   const away = Math.sign(cat.x - mouth()[0]) || 1;
   const { grounded } = was;
@@ -125,7 +126,7 @@ export function* swallowed(cat: Cat, state: Swallow, was: PulledFrom): Plan {
     toss(from[0] + (mx - from[0]) * u, from[1] + (my - from[1]) * u - Math.sin(u * Math.PI) * 8, 1 - 0.8 * u ** 2, Math.floor(t * 9) * away, fur);
   }
   const [x, y] = [cat.x, cat.y];
-  changesOf(cat).carriedBy({ kind: 'swallowed', holds: () => [x, y, y] });
+  whereaboutsOf(cat).carriedBy({ kind: 'swallowed', holds: () => [x, y, y] });
   while (!state.spat.has(cat)) yield;
   // Out again in an arc, and down on all fours.
   const [mx, my] = mouth();
@@ -136,9 +137,9 @@ export function* swallowed(cat: Cat, state: Swallow, was: PulledFrom): Plan {
     const u = t / 0.75;
     toss(mx + (to[0] - mx) * u, my + (to[1] - my) * u - 4 * u * (1 - u) * 22, Math.min(1, 0.3 + u * 2), u > 0.8 ? 0 : Math.floor(u * 10) * cat.facing);
   }
-  changesOf(cat).setDown();
+  whereaboutsOf(cat).setDown();
   setAt(cat, landing[0], landing[1]);
-  changesOf(cat).land();
+  whereaboutsOf(cat).land();
   cat.act.reserved = [];
   cat.stare = 5;
   for (const [pose, frame, seconds] of LANDING.down) {

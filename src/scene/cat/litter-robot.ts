@@ -1,10 +1,11 @@
 // The litter robot: a cat's visit, and the drum's light while it cleans.
 import { coats, posesFor, rimLift } from '../art/cats.ts';
 import type { PoseName } from '../art/cats.ts';
-import { changesOf } from './body.ts';
+import { whereaboutsOf } from './cat.ts';
 import { between, crowded, face, FPS, go, hold, play, setAt, spot, startle, walk } from './moves.ts';
 import { drum, odorDuration } from '../room/overlays.ts';
-import type { Cat, Plan, Point, Sky } from '../types.ts';
+import type { Cat } from './cat.ts';
+import type { Plan, Point, RoomState } from '../types.ts';
 
 const LITTER: Point = [drum.x, 110], RIM: Point = [drum.x - 15, 100];
 // Drawing durations in 24 Hz ticks. Linger at the sniff, then spend
@@ -33,8 +34,8 @@ export function drumLight(pose: PoseName, frame: number) {
   return 1;
 }
 
-export function* litter(cat: Cat, sky: Sky): Plan {
-  if (!(yield* go(cat, null)) || sky.cycling || crowded(cat, LITTER)) return;
+export function* litter(cat: Cat, roomState: RoomState): Plan {
+  if (!(yield* go(cat, null)) || roomState.cycling || crowded(cat, LITTER)) return;
   const { other } = cat;
   if (other.claims.includes('drum') || other.claims.includes('den')) return;
   // The return from the monitor can cut across the opening.
@@ -49,7 +50,7 @@ export function* litter(cat: Cat, sky: Sky): Plan {
   yield* walk(cat, LITTER, 'walk', true);
   yield* throughRim(cat, 'enter');
   setAt(cat, cat.x, drum.bottom);
-  changesOf(cat).stepInto('drum');
+  whereaboutsOf(cat).stepInto('drum');
   yield* play(cat, 'turnIn', 12);
   cat.show('peek');
   const seconds = between(4, 6);
@@ -59,31 +60,31 @@ export function* litter(cat: Cat, sky: Sky): Plan {
   for (let t = 0; t < seconds; t += yield) {
     cat.show(cat.pose, (t >= blink && t < blink + 0.2) || (t >= again && t < again + 0.2) ? 1 : 0);
   }
-  changesOf(cat).stepOut();
-  sky.odor = odorDuration;
+  whereaboutsOf(cat).stepOut();
+  roomState.odor = odorDuration;
   yield* throughRim(cat, 'leave');
   cat.needs.litter = 0;
   yield* hold(cat, 'stand', 0.6);
-  sky.cycling = 30;
+  roomState.cycling = 30;
   cat.act.reserved = [];
   // Every cat knows you run away afterwards.
   if (Math.random() < 0.5) yield* walk(cat, spot(cat), 'run');
 }
 
 // Looks in on the litter robot while it cycles.
-export function* inspect(cat: Cat, sky: Sky): Plan {
-  if (!(yield* go(cat, null)) || crowded(cat, RIM) || !sky.cycling) return;
+export function* inspect(cat: Cat, roomState: RoomState): Plan {
+  if (!(yield* go(cat, null)) || crowded(cat, RIM) || !roomState.cycling) return;
   // Come up from the left, then creep the last few pixels so the paws land on the rim.
   const approach: Point = [RIM[0] - 26, cat.scene.floor.top];
   yield* walk(cat, approach, 'walk', true);
   const { other } = cat;
-  if (sky.cycling < 5 || other.claims.includes('drum') || other.claims.includes('den')) return;
+  if (roomState.cycling < 5 || other.claims.includes('drum') || other.claims.includes('den')) return;
   if (other.claims.includes('couch') && other.y > cat.scene.places.couch.at[1]) return;
   cat.act.reserved = ['drum'];
   yield* walk(cat, RIM, 'stalk', true);
   yield* face(cat, drum.x - cat.x);
   yield* play(cat, 'peer', 5);
-  for (let t = 0; t < 8 && sky.cycling > 0; t += yield) cat.show(cat.pose, 3);
+  for (let t = 0; t < 8 && roomState.cycling > 0; t += yield) cat.show(cat.pose, 3);
   yield* play(cat, 'peer', 5, true);
   yield* walk(cat, approach, 'walk', true);
   cat.act.reserved = [];

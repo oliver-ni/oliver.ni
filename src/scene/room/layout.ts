@@ -6,7 +6,8 @@ import { nearOf } from './depth.ts';
 import { LAMP_IN, lightsOf, PRINTER_X, ROOMS } from './light.ts';
 import type { Room, RoomName } from './light.ts';
 import { drum } from './overlays.ts';
-import type { Cat, Gait, Plan, Point, Spot, SpotName, Spots } from '../types.ts';
+import type { Cat } from '../cat/cat.ts';
+import type { Gait, Plan, Point, Spot, SpotName, Spots } from '../types.ts';
 
 const FLOOR = { left: 106, right: 265, top: 110, bottom: 124 };
 // Places off the floor, and the place each one is reached from. `at` is where a cat there is drawn and `depth` is the row

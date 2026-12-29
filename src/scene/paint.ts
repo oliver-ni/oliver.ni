@@ -2,7 +2,8 @@
 import { CENTRE, HEIGHT } from './art/cats.ts';
 import type { Cell } from './art/cats.ts';
 import { clamp, currentStep, DEPTH_JUMPS, depthOf, drawing, GAITS } from './cat/moves.ts';
-import type { Cat, Rgb } from './types.ts';
+import type { Cat } from './cat/cat.ts';
+import type { Rgb } from './types.ts';
 
 const JUMPS = [...DEPTH_JUMPS, 'leap', 'drop', 'pounce', 'rebound'];
 

@@ -3,7 +3,8 @@ import { pixels, stamp, station } from '../art/matic.ts';
 import type { Facing } from '../art/matic.ts';
 import { seatedCells } from '../art/rider.ts';
 import { depthOf } from '../cat/moves.ts';
-import type { Cat, Point, Rgb } from '../types.ts';
+import type { Cat } from '../cat/cat.ts';
+import type { Point, Rgb } from '../types.ts';
 
 /** Where Matic is while it's out: at the wheels, in room pixels. `turning` is the eighth-turn drawn on the way to the next facing. */
 export type Out = {

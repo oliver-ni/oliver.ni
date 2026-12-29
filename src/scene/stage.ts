@@ -8,7 +8,8 @@ import { knockOff, lampAtTurn, playBirds, setLamp, smackOff, tangle } from './ro
 import type { Home } from './room/layout.ts';
 import { times } from './room/light.ts';
 import type { RoomName, Time } from './room/light.ts';
-import type { Act, Cat, Sky } from './types.ts';
+import type { Cat } from './cat/cat.ts';
+import type { Act, RoomState } from './types.ts';
 import { watchVisitor } from './visitor.ts';
 
 // `?egg=` has a trick happen right away, for checking it.
@@ -42,7 +43,7 @@ export function startCats(canvas: HTMLCanvasElement, egg: string, name: RoomName
     base: null,
     still: matchMedia('(prefers-reduced-motion: reduce)'),
   };
-  stage.show.sky.calm = stage.still.matches;
+  stage.show.roomState.calm = stage.still.matches;
   const draw = makePicture(canvas, stage);
   // A still page is redrawn when the visitor presses something. No time passes: the frames below count it.
   const presses = watchVisitor(canvas, stage, () => {
@@ -51,7 +52,7 @@ export function startCats(canvas: HTMLCanvasElement, egg: string, name: RoomName
   });
   const trick = EGGS[egg];
   if (trick && (trick.fits?.(stage.show.home.room) ?? true)) {
-    stage.show.sky.nextBird = 300;
+    stage.show.roomState.nextBird = 300;
     stage.show.cats[0].ask(trick.act);
   }
 
@@ -61,7 +62,7 @@ export function startCats(canvas: HTMLCanvasElement, egg: string, name: RoomName
   requestAnimationFrame(function frame(t: number) {
     requestAnimationFrame(frame);
     const { show, still } = stage;
-    show.sky.calm = still.matches;
+    show.roomState.calm = still.matches;
     owed = Math.min(LONGEST_STEP, owed + (t - (last ?? t)) / 1000);
     last = t;
     if (owed + SLACK < TICK) return;
@@ -76,27 +77,27 @@ export function startCats(canvas: HTMLCanvasElement, egg: string, name: RoomName
 
   return {
     get cats() { return stage.show.cats; },
-    get sky() { return stage.show.sky; },
+    get roomState() { return stage.show.roomState; },
     get matic() { return stage.show.matic; },
     step: (dt: number) => stage.show.step(dt),
     gulp: () => { if (!stage.still.matches) stage.show.gulp(); },
     switchLamp() {
       if (!stage.base) return;
-      stage.show.sky.lamp = setLamp(!lampIsOn(stage));
+      stage.show.roomState.lamp = setLamp(!lampIsOn(stage));
       draw();
     },
     // The gadgets' own transitions, for the Debug panel. Each is there only from the kinds it can start from.
-    playBirds(seconds: number) { stage.show.sky.monitor = playBirds(seconds); },
+    playBirds(seconds: number) { stage.show.roomState.monitor = playBirds(seconds); },
     smackMonitor(seconds: number) {
-      const { sky } = stage.show;
-      if (sky.monitor.kind !== 'off') sky.monitor = smackOff(seconds);
+      const { roomState } = stage.show;
+      if (roomState.monitor.kind !== 'off') roomState.monitor = smackOff(seconds);
     },
     tanglePrinter(seconds: number) {
-      const { sky } = stage.show;
-      if (sky.printer.kind === 'fine') sky.printer = tangle(seconds);
+      const { roomState } = stage.show;
+      if (roomState.printer.kind === 'fine') roomState.printer = tangle(seconds);
     },
     knockLamp() {
-      stage.show.sky.lamp = knockOff(stage.show.sky.lamp);
+      stage.show.roomState.lamp = knockOff(stage.show.roomState.lamp);
       draw();
     },
     get home() { return stage.show.home; },
@@ -105,16 +106,16 @@ export function startCats(canvas: HTMLCanvasElement, egg: string, name: RoomName
     // Carries on in the other room. relight() has to follow, and draws it straight away.
     move(to: RoomName) {
       if (nappingTogether(stage.show)) stage.show.rehome(to);
-      else stage.show = makeCats(to, { cats: stage.show.cats, sky: stage.show.sky });
+      else stage.show = makeCats(to, { cats: stage.show.cats, roomState: stage.show.roomState });
       moved = true;
     },
-    relight(from: Time, to: Time, mix: number, time: Pick<Sky, 'hour' | 'rise' | 'set'>) {
-      const { sky } = stage.show;
-      Object.assign(sky, time);
+    relight(from: Time, to: Time, mix: number, time: Pick<RoomState, 'hour' | 'rise' | 'set'>) {
+      const { roomState } = stage.show;
+      Object.assign(roomState, time);
       stage.base = { from, to, mix };
       const dark = from === times.night && to === times.night;
-      if (dark !== sky.dark) sky.lamp = lampAtTurn(sky.lamp);
-      sky.dark = dark;
+      if (dark !== roomState.dark) roomState.lamp = lampAtTurn(roomState.lamp);
+      roomState.dark = dark;
       if (stage.still.matches || moved) draw();
       moved = false;
     },

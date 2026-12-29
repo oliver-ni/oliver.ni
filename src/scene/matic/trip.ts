@@ -1,9 +1,10 @@
-// A floor appliance. The scene supplies a parking point and the clear cleaning
-// lanes. All coordinates are in room pixels, measured at the wheels.
+// One outing of Matic, the robot vacuum: out of the dock, around the floor and back, with a cat riding if she got on.
+// All coordinates are in room pixels, measured at the wheels.
 import type { PoseName } from '../art/cats.ts';
-import { changesOf } from '../cat/body.ts';
+import { whereaboutsOf } from '../cat/cat.ts';
 import { clamp, face, FLOOR_SCALE, FPS, play, setAt, turnBy, turnTo, walk } from '../cat/moves.ts';
-import type { Cat, Plan, Point, Riding } from '../types.ts';
+import type { Cat } from '../cat/cat.ts';
+import type { Plan, Point, Riding } from '../types.ts';
 
 /** Where Matic cleans in one room: its dock, the rows it sweeps, and where the cats wait. */
 export type Route = {
@@ -19,6 +20,23 @@ export type Bot = Route & {
   interrupted: boolean; waiting: boolean; swiped: boolean; wobbled: boolean;
   reaction: Plan | null; touching: Cat | null; seatView: number | null;
 };
+
+// The ways Matic can point: eighths of a circle, clockwise from screen right.
+const RIGHT = 0, TOWARD_US = 2, LEFT = 4, AWAY = 6;
+
+// Speeds, in pixels a second.
+const CROSSING_SPEED = 21, SWEEPING_SPEED = 25, DOCKING_SPEED = 13;
+/** What the motor gains each tick, in pixels, until it's at full speed. */
+const ACCELERATION = 0.16;
+/** How far ahead Matic looks for a cat, and how near its path she has to be to stop it. */
+const LOOK_AHEAD = 6, CLEARANCE = { across: 22, depth: 8 };
+
+/** How deep the recess below the desk is, how far its sides are set in, and the shortest one worth sweeping. */
+const RECESS = { depth: 9, near: 15, far: 11, shortest: 48 };
+/** How far past the last row's end Matic goes before it turns the corner. */
+const OVERSHOOT = 3;
+
+/** The row of the screen a cat on the lid sits on. */
 export const lid = (bot: Bot) => Math.round(bot.y) - 9 + bot.dip;
 const pause = function* (ticks: number): Plan {
   for (let i = 0; i < ticks; i++) yield;
@@ -58,6 +76,16 @@ function* turnOnSpot(bot: Bot, view: number): Plan {
   }
 }
 
+/** The cat just ahead of Matic, `ahead` pixels along or across the floor, if there is one. */
+function catInTheWay(bot: Bot, across: boolean, ahead: number) {
+  const [x, y] = across ? [bot.x + ahead, bot.y] : [bot.x, bot.y + ahead];
+  return bot.cats.find((cat) => {
+    const isNear = Math.abs(cat.x - x) < CLEARANCE.across && Math.abs(cat.y - y) < CLEARANCE.depth;
+    const isAhead = (across ? cat.x - bot.x : cat.y - bot.y) * Math.sign(ahead) > 0;
+    return cat !== bot.rider && isNear && isAhead;
+  });
+}
+
 // Drives to each corner in turn. Every leg runs straight along or straight across the floor, so Matic only ever
 // travels right, toward us, left or away; in reverse it backs up without turning.
 function* drive(bot: Bot, trip: Trip, corners: Point[], speed: number, reverse = false): Plan {
@@ -65,23 +93,19 @@ function* drive(bot: Bot, trip: Trip, corners: Point[], speed: number, reverse =
     const across = ty === bot.y;
     const sign = Math.sign(across ? tx - bot.x : ty - bot.y);
     if (!sign) continue;
-    if (!reverse) yield* turnOnSpot(bot, across ? (sign > 0 ? 0 : 4) : (sign > 0 ? 2 : 6));
+    const ahead = across ? (sign > 0 ? RIGHT : LEFT) : (sign > 0 ? TOWARD_US : AWAY);
+    if (!reverse) yield* turnOnSpot(bot, ahead);
     // A row of floor is further than a column of it, so legs toward us and away take longer per pixel.
     const pixel = across ? 1 : FLOOR_SCALE;
     let motor = 0;
     for (let left = Math.abs(across ? tx - bot.x : ty - bot.y); left > 0;) {
       if (bot.interrupted && bot.rider) yield* dismount(bot, bot.rider);
-      // What's a few pixels ahead on this leg.
-      const ahead = Math.min(left, 6) * sign;
-      const [ax, ay] = across ? [bot.x + ahead, bot.y] : [bot.x, bot.y + ahead];
-      const obstacle = bot.cats.find((cat: Cat) => cat !== bot.rider &&
-        Math.abs(cat.x - ax) < 22 && Math.abs(cat.y - ay) < 8 &&
-        (across ? (cat.x - bot.x) * sign : (cat.y - bot.y) * sign) > 0);
+      const obstacle = catInTheWay(bot, across, Math.min(left, LOOK_AHEAD) * sign);
       if (obstacle) {
         yield* giveWay(bot, trip, obstacle);
         motor = 0;
       }
-      motor = Math.min(motor + 0.16, speed / FPS);
+      motor = Math.min(motor + ACCELERATION, speed / FPS);
       const step = Math.min(motor / pixel, left);
       left -= step;
       bot.travel += step * pixel;
@@ -92,50 +116,61 @@ function* drive(bot: Bot, trip: Trip, corners: Point[], speed: number, reverse =
   }
 }
 
-export function* clean(bot: Bot, trip: Trip): Plan {
-  const [home, park] = bot.dock;
-  const { lane, front, bend, outward, pickup, end } = bot;
-  const towardDock = outward < 0 ? 0 : 4;
-  const { customer, watcher } = trip;
-  if (!trip.demo) {
-    if (watcher.pose === 'sit') yield* play(watcher, 'sitdown', 10, true);
-    yield* walk(watcher, bot.lookout, 'walk', true, towardDock);
-    yield* play(watcher, 'sitdown', 10);
-    watcher.show('sit', 0);
-    if (customer.pose === 'sit') yield* play(customer, 'sitdown', 10, true);
-    yield* walk(customer, trip.start, 'walk', true, towardDock);
-    yield* play(customer, 'sitdown', 10);
-    customer.show('sit', 0);
-  }
-  yield* pause(10);
-  yield* drive(bot, trip, [[home, lane], [pickup, lane]], 21);
-  if (trip.ride && !bot.interrupted) yield* board(bot, customer);
+/** Sends a cat to her mark to sit and wait for Matic. */
+function* waitAt(cat: Cat, mark: Point, heading: number): Plan {
+  if (cat.pose === 'sit') yield* play(cat, 'sitdown', 10, true);
+  yield* walk(cat, mark, 'walk', true, heading);
+  yield* play(cat, 'sitdown', 10);
+  cat.show('sit', 0);
+}
 
-  // Sweep the recess below the desk, then go around the outer corner
-  // of the table. On a narrower floor the two parallel passes suffice.
-  const rows: Point[] = [];
-  if (bend && Math.abs(bend - pickup) > 48) {
-    const back = lane - 9;
-    const [into, out] = [pickup + 15*outward, bend - 11*outward];
-    rows.push([into, lane], [into, back], [out, back], [out, lane]);
+/** The corners of the sweep, from where the cats meet Matic to the floor in front of the dock. */
+function sweep({ dock: [home], lane, front, bend, outward, pickup, end }: Bot): Point[] {
+  const corners: Point[] = [];
+  // Into the recess below the desk and out again. A narrower floor has no room for it.
+  if (bend && Math.abs(bend - pickup) > RECESS.shortest) {
+    const back = lane - RECESS.depth;
+    const near = pickup + RECESS.near * outward;
+    const far = bend - RECESS.far * outward;
+    corners.push([near, lane], [near, back], [far, back], [far, lane]);
   }
-  const edge = end + 3*outward;
-  rows.push([edge, lane], [edge, front], [home, front]);
-  yield* drive(bot, trip, rows, 25);
-  // Spin in the open, then reverse between the two charging rails.
-  while (bot.view !== 2) {
-    bot.view = (bot.view + outward + 8) % 8;
+  // Around the outer corner of the table, and back along the front.
+  const edge = end + OVERSHOOT * outward;
+  corners.push([edge, lane], [edge, front], [home, front]);
+  return corners;
+}
+
+/** Turns in the open to face us, then backs in between the two charging rails, with a bump as it goes over the lip. */
+function* park(bot: Bot, trip: Trip): Plan {
+  const [home, parked] = bot.dock;
+  while (bot.view !== TOWARD_US) {
+    bot.view = (bot.view + bot.outward + 8) % 8;
     bot.travel += 2;
     yield* pause(3);
   }
-  yield* drive(bot, trip, [[home, park-1]], 13, true);
+  yield* drive(bot, trip, [[home, parked - 1]], DOCKING_SPEED, true);
   bot.dip = 1;
   yield* pause(2);
-  bot.y = park + 1;
+  bot.y = parked + 1;
   bot.dip = 0;
   yield* pause(2);
-  bot.y = park;
+  bot.y = parked;
   yield* pause(9);
+}
+
+export function* clean(bot: Bot, trip: Trip): Plan {
+  const { dock: [home], lane, outward, pickup } = bot;
+  const { customer, watcher } = trip;
+  if (!trip.demo) {
+    const towardDock = outward < 0 ? RIGHT : LEFT;
+    yield* waitAt(watcher, bot.lookout, towardDock);
+    yield* waitAt(customer, trip.start, towardDock);
+  }
+  yield* pause(10);
+  yield* drive(bot, trip, [[home, lane], [pickup, lane]], CROSSING_SPEED);
+  if (trip.ride && !bot.interrupted) yield* board(bot, customer);
+  yield* drive(bot, trip, sweep(bot), SWEEPING_SPEED);
+  yield* park(bot, trip);
   if (bot.rider) yield* dismount(bot, bot.rider);
   yield* pause(6);
 }
@@ -145,9 +180,10 @@ function* pose(cat: Cat, name: PoseName, frame: number, ticks: number): Plan {
   yield* pause(ticks);
 }
 
+/** Walks up to Matic, taps it, hops on and turns round to sit the way it's going. */
 function* board(bot: Bot, cat: Cat): Plan {
   const { x, y, outward } = bot;
-  const side = outward < 0 ? 4 : 0;
+  const side = outward < 0 ? LEFT : RIGHT;
   yield* play(cat, 'sitdown', 10, true);
   yield* walk(cat, [x-34*outward, y+1], 'walk', true, side);
   yield* walk(cat, [x-23*outward, y+1], 'stalk', true, side);
@@ -159,14 +195,14 @@ function* board(bot: Bot, cat: Cat): Plan {
   yield* pose(cat, 'bat', 0, 3);
   bot.touching = null;
   yield* play(cat, 'sitdown', 12, true);
-  yield* walk(cat, [x-10*outward, y+3], 'walk', true, 6);
+  yield* walk(cat, [x-10*outward, y+3], 'walk', true, AWAY);
   if (bot.interrupted) {
-    yield* turnTo(cat, 6, side, true);
+    yield* turnTo(cat, AWAY, side, true);
     return;
   }
   cat.act.reserved = ['matic'];
-  changesOf(cat).leap(null);
-  changesOf(cat).takeOff(cat.y);
+  whereaboutsOf(cat).leap(null);
+  whereaboutsOf(cat).takeOff(cat.y);
   cat.snapTo(outward);
   yield* pose(cat, 'hopAway', 1, 3);
   yield* pose(cat, 'hopAway', 2, 2);
@@ -179,37 +215,38 @@ function* board(bot: Bot, cat: Cat): Plan {
   yield* pose(cat, 'hopAway', 4, 1);
   bot.dip = 1;
   setAt(cat, cat.x, lid(bot));
-  changesOf(cat).takeOff(undefined);
+  whereaboutsOf(cat).takeOff(undefined);
   yield* pose(cat, 'hopAway', 5, 2);
   bot.dip = 0;
   setAt(cat, cat.x, lid(bot));
   yield* pose(cat, 'hopAway', 6, 1);
   yield* pose(cat, 'hopAway', 7, 1);
   yield* play(cat, 'sitBack', 16);
-  changesOf(cat).carriedBy(bot.seat);
+  whereaboutsOf(cat).carriedBy(bot.seat);
   bot.touching = null;
-  for (const view of [6, 6+outward, side]) {
+  for (const view of [AWAY, AWAY + outward, side]) {
     bot.seatView = view;
     yield* pause(3);
   }
   bot.seatView = null;
 }
 
+/** Turns to face us and hops down in front, then walks clear. */
 function* dismount(bot: Bot, cat: Cat): Plan {
-  while ((bot.seatView ?? bot.view) !== 2) {
+  while ((bot.seatView ?? bot.view) !== TOWARD_US) {
     const from = bot.seatView ?? bot.view;
-    bot.seatView = (from + Math.sign(turnBy(from, 2)) + 8) % 8;
+    bot.seatView = (from + Math.sign(turnBy(from, TOWARD_US)) + 8) % 8;
     yield* pause(2);
   }
   bot.seatView = null;
-  changesOf(cat).setDown();
+  whereaboutsOf(cat).setDown();
   bot.touching = cat;
   const { floor } = cat.scene;
   const direction = bot.x > (floor.left + floor.right)/2 ? -1 : 1;
   const x = clamp(Math.round(bot.x) + direction*15, floor.left, floor.right);
   const y = Math.min(floor.bottom, Math.round(bot.y) + 12);
   const sy = lid(bot);
-  changesOf(cat).takeOff(y);
+  whereaboutsOf(cat).takeOff(y);
   cat.snapTo(direction);
   yield* pose(cat, 'hopToward', 0, 2);
   yield* pose(cat, 'hopToward', 1, 4);
@@ -224,8 +261,8 @@ function* dismount(bot: Bot, cat: Cat): Plan {
   yield* pose(cat, 'hopToward', 5, 1);
   yield* pose(cat, 'hopToward', 6, 1);
   cat.act.reserved = [];
-  changesOf(cat).land();
+  whereaboutsOf(cat).land();
   bot.touching = null;
-  yield* turnTo(cat, 2, direction > 0 ? 0 : 4, true);
+  yield* turnTo(cat, TOWARD_US, direction > 0 ? RIGHT : LEFT, true);
   yield* walk(cat, [clamp(x+direction*35, floor.left, floor.right), floor.bottom-2], 'walk', true);
 }

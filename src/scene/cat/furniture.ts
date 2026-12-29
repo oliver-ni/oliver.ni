@@ -3,7 +3,8 @@ import { basketFrames, basketStep, coats, shared } from '../art/cats.ts';
 import { between, crowded, depthJump, face, floored, FPS, go, groom, hold, hop, open, play, seated, setAt, sit, spot, walk } from './moves.ts';
 import { beside, loaf } from './social.ts';
 import { approachCouch, favourite } from '../room/layout.ts';
-import type { Cat, Cuddle, Nest, Plan, Sky } from '../types.ts';
+import type { Cat } from './cat.ts';
+import type { Cuddle, Nest, Plan, RoomState } from '../types.ts';
 
 // Sharing the basket is one thing the pair is in together: who climbed in, whether the sleeper has stirred, the
 // drawing of the two of them, and who has since been taken out of it.
@@ -99,7 +100,7 @@ function* tuckIn(moving: Cat, entering: boolean): Plan {
 
 // The sleeper's own timer keeps running during the climb and the nap.
 // Whichever timer expires first gets the step down to the lower basket.
-export function* snuggle(cat: Cat, sky: Sky, demo = false): Plan {
+export function* snuggle(cat: Cat, roomState: RoomState, demo = false): Plan {
   const { other } = cat;
   cat.pair.together = { kind: 'cuddle', joiner: cat, sleeper: cat.other, stirring: false, nest: null, left: null };
   if (!(yield* go(cat, 'basket'))) {

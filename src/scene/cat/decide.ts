@@ -6,7 +6,8 @@ import { between, hold, open } from './moves.ts';
 import { chase, greet, makeRoom } from './social.ts';
 import { birdsLeft, knockable } from '../room/gadgets.ts';
 import { wholeLeaves } from '../room/plant.ts';
-import type { Act, Cat, Plan, Sky } from '../types.ts';
+import type { Cat } from './cat.ts';
+import type { Act, Plan, RoomState } from '../types.ts';
 
 const PRANKS: Act[] = [unplug, flick, spoil, nibble];
 
@@ -14,25 +15,25 @@ const PRANKS: Act[] = [unplug, flick, spoil, nibble];
 const around = (hour: number, at: number, width: number) => Math.max(0, 1 - Math.abs(hour - at) / width);
 
 // A trick that would show right now, and isn't the one played last.
-function pickPrank({ room }: Cat['scene'], sky: Sky): Act | undefined {
+function pickPrank({ room }: Cat['scene'], roomState: RoomState): Act | undefined {
   const possible: [Act, boolean][] = [
-    [unplug, !!room.desk && sky.monitor.kind !== 'off'],
-    [flick, sky.dark && knockable(sky.lamp)],
-    [spoil, !!room.printer && sky.printer.kind === 'fine'],
-    [nibble, !!room.extras && wholeLeaves(sky).length > 0],
+    [unplug, !!room.desk && roomState.monitor.kind !== 'off'],
+    [flick, roomState.dark && knockable(roomState.lamp)],
+    [spoil, !!room.printer && roomState.printer.kind === 'fine'],
+    [nibble, !!room.extras && wholeLeaves(roomState).length > 0],
   ];
-  const showing = sky.nextPrank > 0 ? [] : possible.filter(([act, can]) => can && act !== sky.lastPrank).map(([act]) => act);
+  const showing = roomState.nextPrank > 0 ? [] : possible.filter(([act, can]) => can && act !== roomState.lastPrank).map(([act]) => act);
   return showing[Math.floor(Math.random() * showing.length)];
 }
 
 // Does whatever it wants most. Wants depend on needs, taste, the time of day and what the other cat is up to.
-function choose(cat: Cat, sky: Sky) {
-  const { hour, rise, set } = sky;
+function choose(cat: Cat, roomState: RoomState) {
+  const { hour, rise, set } = roomState;
   const { needs, other, last } = cat, { likes } = cat.nature;
   const lively = Math.max(around(hour, rise, 2), around(hour, set, 2));
   const drowsy = Math.max(around(hour, 13, 4), hour < 5 || hour > 22 ? 1 : 0);
-  const prank = pickPrank(cat.scene, sky);
-  const litterFree = cat.scene.room.extras && !sky.cycling && !other.claims.includes('drum');
+  const prank = pickPrank(cat.scene, roomState);
+  const litterFree = cat.scene.room.extras && !roomState.cycling && !other.claims.includes('drum');
   const otherAsleepInTree = other.perch === 'top' && other.pose === 'sleep' && cat.perch !== 'top';
   // No trick may be showing, and it still takes its turn at the dice.
   const wants: [Act | undefined, number][] = [
@@ -46,9 +47,9 @@ function choose(cat: Cat, sky: Sky) {
     [greet, other.act.calm ? needs.social * likes.greet : 0],
     [chase, other.act.calm ? needs.playful * likes.play * (1 + lively) : 0],
     [prank, prank ? 1.6 : 0],
-    [dance, sky.nextDance > 0 || other.act.doing === 'dance' ? 0 : 1.8],
-    [birds, birdsLeft(sky.monitor) > 15 ? 0.5 + needs.curious : 0],
-    [inspect, sky.cycling > 12 && last !== litter ? needs.curious * cat.nature.paws * 2 : 0],
+    [dance, roomState.nextDance > 0 || other.act.doing === 'dance' ? 0 : 1.8],
+    [birds, birdsLeft(roomState.monitor) > 15 ? 0.5 + needs.curious : 0],
+    [inspect, roomState.cycling > 12 && last !== litter ? needs.curious * cat.nature.paws * 2 : 0],
     [snuggle, otherAsleepInTree ? needs.sleepy * 1.6 : 0],
     [zoomies, needs.playful ** 2 * likes.play * (0.4 + lively)],
   ];
@@ -58,15 +59,15 @@ function choose(cat: Cat, sky: Sky) {
 }
 
 // A cat's whole life as one plan: `first` once, then whatever she's called to do or chooses, for ever.
-export function* live(cat: Cat, sky: Sky, first: (cat: Cat) => Plan<unknown>): Plan {
+export function* live(cat: Cat, roomState: RoomState, first: (cat: Cat) => Plan<unknown>): Plan {
   if (first) yield* first(cat);
   while (true) {
-    const act = cat.next() ?? choose(cat, sky);
+    const act = cat.next() ?? choose(cat, roomState);
     // The Debug panel and the tests read this name.
     cat.act.doing = act.name;
     cat.last = act;
-    if (PRANKS.includes(act)) sky.lastPrank = act;
-    yield* act(cat, sky);
+    if (PRANKS.includes(act)) roomState.lastPrank = act;
+    yield* act(cat, roomState);
     yield* makeRoom(cat);
     // A moment to think, which also keeps a blocked cat from spinning.
     yield* hold(cat, 'stand', between(0.3, 0.8));
