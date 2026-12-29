@@ -12,144 +12,151 @@ const finish: Record<string, Rgb> = {
   b: [121, 119, 129], g: [79, 78, 88], k: [41, 39, 48], c: [111, 230, 208],
 };
 
-// White enamel, rubber tyres and the narrow black gasket around the lid.
-// Draw the two diagonals separately so the cleaning head can pass behind.
+// White lid in a black camera band. The low head meets the shell
+// between the tyres and passes behind it on the turn away.
 const shell = [
   `
 ..ggggggggg..
-.gkwwwwwwwkg.
-ggkmmmmmmmkgk
-gkkkkkkkkkkkg
-smmmmmmmmmwms
-smmmmmmsmmwms
-smmmmmmmmmwms
-smmmmmmmmmssa
-asssssssssaa.
-.bbbbbbbbbg..`,
-  `
-....gggggg...
-..ggkwwwwwgg.
-.gkwwwwwwwwgk
-ggkmmmmmmmkkg
-sgkkggggkgkkg
-msgkkkckkkgws
-mmssgggggsmws
-mmmmmmmmmwmws
-ssmmmmmmmwmsa
-aassssssssaa.
-..abbbbbbbg..`,
-  `
-.ggggggggggg.
-gkwwwwwwwwwkg
-gkmmmmmmmmmkg
-ggggggggggggg
-gkkbkkckkbkkg
-swwwwwwwwwwws
-smmmmmsmmmmms
+ggwwwwwwwwwkg
+gkmmmmmmmmggg
+kkkkkkkkkkkbg
+swwwwwwwwwwms
+smmmmmmmmmmms
+smmmmmmmmmmms
 smmmmmmmmmmsa
-assssssssssaa
-.bgggggggggb.`,
+ammmmmmmmsssa
+.assssssssaa.
+..aabbbbaa...`,
   `
 ....ggggg....
-..ggggkkkgk..
-.gkkwwwwwwgkg
-ggkwwwwwwwwkg
-sgkkmmmmmkkgs
-msgkkkkkkgssm
-mmmssggssmmms
+..ggwwwwwgg..
+.gwwwwwwwwwg.
+gkmmwwwwwwmkg
+gkkgmmmmgkgck
+msgkkkkgkkbks
+mwmsggkkbkswm
+mmmmmssmmwwws
 mmmmmmmmmmmms
-ssmmmmmmmmmss
-aassssssssaa.
-..abbbbbbbg..`,
+smmmmmmmmmmss
+.smmmmmmmmss.
+..asssssssa..
+...abbbbba...`,
+  `
+.ggggggggggg.
+gkwwwwwwwwwkg
+gkmmmmmmmmmkg
+ggggkgkgggcgg
+gkkbkkkkkbkkg
+swwwwwwwwwwms
+smmmmmmmmmmms
+smmmmmmmmmmms
+smmmmmmmmmmms
+asmmmmmmmmmsa
+aasssssssssaa`,
+  `
+....ggggg....
+..ggmmmmmgg..
+.gwwwwwwwwwg.
+gkwwwwwwwwwkg
+gkkmmmmmmkkkg
+msggkkkkkgssm
+mwmsgkgsmwwms
+mmmmmwmmmmmms
+smmmmmmsggggs
+smmmmmmmmmmsa
+.ssssssssssa.
+..aabbbgba...`,
   `
 .ggggggggggg.
 ggggggggggggg
 gkwwwwwwwwwkg
 gkmmmmmmmmmkg
 gkkkkkkkkkkkg
+swwwwwwwwwwms
 smmmmmmmmmmms
-smmmmmmmmmmms
-smmmgggggmmms
-assssssssssaa
-.bgggggggggb.`,
+smmgggggggmms
+smmabababamms
+ssmmmmmmmmmss
+.asssssssssa.
+..aabbgbbaa..`,
 ];
 const brush = [
   [6, -5, `
-...ss.
-..swws
-aaswwm
-ggsmmm
-..smms
-..aaab`],
+..smba
+.swwwm
+mmwwms
+msmmms
+assssa
+.abbb.`],
   [3, -3, `
-.....ss
-....swws
-..aswwwm
-.aswwmma
-.swwmma.
-swwmma..
-smmsa...
-.aab....`],
+....amms
+...amwbm
+..amwwms
+.amwwmsg
+amwwmsg.
+mwwmsg..
+smsag...
+.abg....`],
   [-6, -1, `
-....agga.....
-.sssssssssss.
-swwwwwwwwwwws
-smmmmmmmmmmms
+saabbbbbbbaas
+mwwwwwwwwwwwm
+mwwwwwwwwbbwm
+msmmmmmmmmmsm
 asssssssssssa
-.bgggggggggb.`],
+.gkkkkkkkkkg.`],
   [3, -9, `
-..ss....
-.swws...
-..swws..
-...swws.
-...mswws
-....smma
-.....aa.`],
+..sms...
+.smwws..
+..swwws.
+...swwms
+...mswwm
+....asms
+.....ab.`],
   [-6, -10, `
-.sssssssssss.
-swwwwwwwwwwws
+.mmmmmmmmmmm.
+mwwwwwwwwwwwm
 smmmmmmmmmmms`],
 ];
 const tyre = `
-..gkkk..
-.kssssk.
-gswwwwsk
-kswwwwmk
-kswwwwmg
-gsmmmmsk
-.kassak.
-..kkgk..`;
+..gggg..
+.gmwwwk.
+gmwwwwmk
+kmwwwwmk
+kmwwwwmk
+kmwwwwsk
+.ksmmsk.
+..kkkk..`;
 const narrow = `
-.gkk.
-kswsk
-gswmk
-kswmk
-kswmk
-gsmmk
-ksmak
-.kgk.`;
+.ggg.
+gmwmk
+kmwmk
+kmwmk
+kmwmk
+kmwmk
+ksmsk
+.kkk.`;
 const tread = `
 .gk
-.gk
-.kk
-.gg
 .kk
 .gk
-.kg
+.kk
+.gk
+.kk
+.kk
 .k.`;
 
 export const station = `
 .sssssssss.
-swwwwwwwwws
-sgggggggggs
-skkkskskkks
-skksmsmskks
-skkkkkkkkks
-sabbbbbbabs
-.sm.....ms.
-.sm.....ms.
-.aga...aga.
-.aaa...aaa.`;
+swwwwcwwwws
+gkkkkkkkkkg
+kkgggggggkk
+kksmsmsmskk
+kkskskskskk
+.gkkkkkkkg.
+smw.....wms
+smw.....wms
+sgb.....bgs
+.aa.....aa.`;
 
 export function stamp(put: (x: number, y: number, rgb: Rgb) => void, art: string, x: number, y: number, mirror = 1) {
   const rows = art.trim().split('\n');
@@ -183,8 +190,6 @@ function robot(view: number, phase: number, dip: number, running: boolean) {
     stamp(put, tread, -8, -7, -1);
     for (const x of [-7, 7]) put(x, -6 + phase % 3, finish.b);
   }
-  if (kind === 1) draw('agga', 3, -2);
-  if (kind === 2) draw('agggga', -3, -2);
   if (kind < 3) draw(head, bx, by);
   if (running && kind === 0) put(5 * sign, -8 + dip, finish.c);
   return [...cells.values()];
