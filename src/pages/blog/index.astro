@@ -1,0 +1,12 @@
+---
+import Blog from '../../layouts/Blog.astro';
+import { isoDate, longDate, posts } from '../../data/posts.ts';
+---
+<Blog title="Blog" type="website">
+  <h1>Blog</h1>
+  <ul class="posts">
+    {(await posts()).map(({ id, data }) => (
+      <li><span><a href={`/blog/${id}/`}>{data.title}</a></span> <time datetime={isoDate(data.date)}>{longDate(data.date)}</time></li>
+    ))}
+  </ul>
+</Blog>

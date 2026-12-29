@@ -1,0 +1,103 @@
+#debug {
+  position: fixed;
+  z-index: 20;
+  top: 16px;
+  right: 16px;
+  padding: 8px 12px;
+  border: 1px solid #8886;
+  border-radius: 8px;
+  background: #fff;
+  color: #222;
+  font: 13px/1.4 system-ui, sans-serif;
+}
+#debug summary {
+  cursor: pointer;
+}
+#debug[open] {
+  width: 404px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+#debug fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 0;
+  border: 0;
+}
+#debug legend {
+  padding: 0 0 4px;
+  color: #666;
+}
+#debug button {
+  min-width: 0;
+  padding: 0 4px;
+  border: 1px solid #0002;
+  border-radius: 6px;
+  background: #fff;
+  color: #222;
+  font: inherit;
+  cursor: pointer;
+}
+#debug button:hover {
+  background: #f4f4f5;
+}
+#debug button[aria-pressed=true] {
+  border-color: #222;
+  background: #222;
+  color: #fff;
+}
+#debug fieldset button {
+  height: 38px;
+  font-size: 14px;
+  line-height: 1.1;
+  overflow: hidden;
+}
+#debug .who {
+  grid-template-columns: 1fr 1fr;
+}
+#debug :is(.acts, .charts) {
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+}
+#debug :is(.who, .acts, .charts) button {
+  height: 30px;
+  font-size: 13px;
+}
+#debug button[hidden] {
+  display: none;
+}
+#debug button:disabled {
+  color: #767676;
+  background: #f4f4f5;
+  cursor: default;
+}
+#debug div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+#debug [type=range] {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+#debug output {
+  width: 62px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#debug #now {
+  width: 44px;
+  height: 28px;
+}
+#debug[open] {
+  max-height: 48dvh;
+}
+#debug .state {
+  margin: 0 0 8px;
+  font: 11px/1.5 ui-monospace, monospace;
+  white-space: pre-wrap;
+}

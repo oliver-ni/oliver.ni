@@ -11,15 +11,15 @@
     {
       packages = forAllSystems (pkgs: rec {
         default = pkgs.callPackage ./. { };
-        for-production = default.override { baseUrl = "https://oliver.ni/"; };
+        for-production = default;
       });
 
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
           packages = with pkgs; [
             just
-            tailwindcss_4
-            zola
+            nodejs
+            (python3.withPackages (ps: [ ps.pillow ]))
           ];
         };
       });
