@@ -1,7 +1,5 @@
 node_modules/
 dist/
 .astro/
-.direnv
-result
-# Rooms as drawn, before scripts/webp.py packs them into public/.
+# Rooms as drawn, before scripts/webp.ts packs them into public/.
 .rooms/
