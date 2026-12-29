@@ -82,13 +82,14 @@ function catInTheWay(bot: Bot, across: boolean, ahead: number) {
   return bot.cats.find((cat) => {
     const isNear = Math.abs(cat.x - x) < CLEARANCE.across && Math.abs(cat.y - y) < CLEARANCE.depth;
     const isAhead = (across ? cat.x - bot.x : cat.y - bot.y) * Math.sign(ahead) > 0;
-    return cat !== bot.rider && isNear && isAhead;
+    return !cat.holder && !cat.perch && isNear && isAhead;
   });
 }
 
 // Drives to each corner in turn. Every leg runs straight along or straight across the floor, so Matic only ever
-// travels right, toward us, left or away; in reverse it backs up without turning.
-function* drive(bot: Bot, trip: Trip, corners: Point[], speed: number, reverse = false): Plan {
+// travels right, toward us, left or away; in reverse it backs up without turning. On a trip the cats make way for it.
+// Without one it waits for them to move.
+function* drive(bot: Bot, trip: Trip | null, corners: Point[], speed: number, reverse = false): Plan {
   for (const [tx, ty] of corners) {
     const across = ty === bot.y;
     const sign = Math.sign(across ? tx - bot.x : ty - bot.y);
@@ -102,8 +103,12 @@ function* drive(bot: Bot, trip: Trip, corners: Point[], speed: number, reverse =
       if (bot.interrupted && bot.rider) yield* dismount(bot, bot.rider);
       const obstacle = catInTheWay(bot, across, Math.min(left, LOOK_AHEAD) * sign);
       if (obstacle) {
-        yield* giveWay(bot, trip, obstacle);
         motor = 0;
+        if (!trip) {
+          yield;
+          continue;
+        }
+        yield* giveWay(bot, trip, obstacle);
       }
       motor = Math.min(motor + ACCELERATION, speed / FPS);
       const step = Math.min(motor / pixel, left);
@@ -141,7 +146,7 @@ function sweep({ dock: [home], lane, front, bend, outward, pickup, end }: Bot): 
 }
 
 /** Turns in the open to face us, then backs in between the two charging rails, with a bump as it goes over the lip. */
-function* park(bot: Bot, trip: Trip): Plan {
+function* park(bot: Bot, trip: Trip | null): Plan {
   const [home, parked] = bot.dock;
   while (bot.view !== TOWARD_US) {
     bot.view = (bot.view + bot.outward + 8) % 8;
@@ -156,6 +161,17 @@ function* park(bot: Bot, trip: Trip): Plan {
   yield* pause(2);
   bot.y = parked;
   yield* pause(9);
+}
+
+/** Drives back to the dock from anywhere on the route, by itself. */
+export function* goHome(bot: Bot): Plan {
+  const { dock: [home], lane, front } = bot;
+  // Already in front of the dock, or on the way in or out of it.
+  if (bot.x !== home) {
+    const row = bot.y <= lane ? lane : front;
+    yield* drive(bot, null, [[bot.x, row], [home, row]], SWEEPING_SPEED);
+  }
+  yield* park(bot, null);
 }
 
 export function* clean(bot: Bot, trip: Trip): Plan {
