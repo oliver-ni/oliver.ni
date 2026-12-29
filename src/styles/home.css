@@ -287,9 +287,8 @@ header p {
   mix-blend-mode: multiply;
 }
 .board #buttons span.add-edge::after {
-  /* Borders meet on the diagonal, so the light and dark edges do too. */
-  border: calc(var(--w) * 0.02) solid;
-  border-color: rgb(255 255 255 / 0.5) rgb(0 0 0 / 0.38) rgb(0 0 0 / 0.38) rgb(255 255 255 / 0.5);
+  /* Two button pixels wide, with the light and dark halves stepping past each other at the corners. */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 31' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' fill-opacity='.5' d='M0 0H87V1H86V2H2V29H1V30H0z'/%3E%3Cpath fill-opacity='.38' d='M88 31V1H87V2H86V29H2V30H1V31z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
 }
 .board #buttons a {
   --tilt: -1.6deg;
