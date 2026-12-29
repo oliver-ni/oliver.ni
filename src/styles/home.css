@@ -262,9 +262,24 @@ header p {
   --w: 75px;
 }
 .board #buttons img {
+  position: relative;
   width: var(--w);
   height: auto;
+  min-height: 0;
+  aspect-ratio: 88 / 31;
   image-rendering: auto;
+}
+/* The name behind each picture, for when the picture doesn't load. */
+.board #buttons b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #fffaf1;
+  color: #5c3e30;
+  font-size: calc(var(--w) * 0.19);
+  font-weight: 500;
+  line-height: 1;
 }
 .board #buttons a {
   position: relative;

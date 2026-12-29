@@ -5,7 +5,7 @@ import { buttons } from '../data/buttons.ts';
 <div id="aside">
   <div id="buttons">
     {buttons.map(({ name, href, label = name }) => (
-      <a href={href} target="_blank"><span><img src={`/8831/${name}.webp`} width="88" height="31" alt={`${label} (opens in a new tab)`} /></span></a>
+      <a href={href} target="_blank" aria-label={`${label} (opens in a new tab)`}><span><b>{label}</b><img src={`/8831/${name}.webp`} width="88" height="31" alt="" /></span></a>
     ))}
   </div>
 </div>
