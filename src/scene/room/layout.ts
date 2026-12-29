@@ -69,7 +69,7 @@ export function* approachCouch(cat: Cat, gait: Gait): Plan {
 // Up onto the couch at a run and straight off again. Lands clear of the octopus.
 // The cats meet in front of the coffee table, even when one of them is further back at the litter robot.
 /** Something worth a look: where to stand, and the column to face. */
-export type Sight = Readonly<{ at: Point; faces: number }>;
+type Sight = Readonly<{ at: Point; faces: number }>;
 type Sights = Readonly<Record<string, Sight>>;
 const SIGHTS: Record<'printer' | 'server' | 'plant' | 'monitor' | 'pad', Sight> = {
   printer: { at: [110, 111], faces: 86 },

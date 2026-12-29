@@ -150,11 +150,11 @@ page colors, the room picture and the cats' light all read.
 | What | File |
 |---|---|
 | The types above | `src/scene/types.ts` |
-| A cat's body, stance and doing, and their transitions | `src/scene/body.ts` |
-| Monitor, printer and lamp | `src/scene/gadgets.ts` |
-| Matic and its ride; the octopus and its swallow | `src/scene/matic.ts`, `src/scene/octopus.ts`, `src/scene/swallow.ts` |
-| Rooms, spots and links | `src/scene/home.ts` |
-| Reusable moves (walk, turn, jump clips), independent of the apartment | `src/scene/moves.ts` |
+| A cat's body, stance and doing, and their transitions | `src/scene/cat/cat.ts`, `src/scene/cat/whereabouts.ts`, `src/scene/cat/stance.ts` |
+| Monitor, printer and lamp | `src/scene/room/gadgets.ts` |
+| Matic and its ride; the octopus and its swallow | `src/scene/matic/`, `src/scene/octopus/hop.ts`, `src/scene/octopus/swallow.ts` |
+| Rooms, spots and links | `src/scene/room/layout.ts`, `src/scene/room/light.ts` |
+| Reusable moves (walk, turn, jump clips), independent of the apartment | `src/scene/cat/moves.ts` |
 | The page's handle on the scene | `src/scene/stage.ts` (`startCats`) |
 
 The page has no global. `src/page/home.ts` starts the scene and passes the handle to what needs it; the Debug panel

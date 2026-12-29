@@ -32,7 +32,7 @@ export function* makeRoom(cat: Cat): Plan {
 }
 
 // Hold the partner in place until the pounce.
-export function* approach(cat: Cat, react: (them: Cat) => Plan<unknown>): Plan<boolean> {
+function* approach(cat: Cat, react: (them: Cat) => Plan<unknown>): Plan<boolean> {
   const { floor } = cat.scene;
   const { other } = cat;
   if (!(yield* go(cat, null)) || !other.act.calm) return false;

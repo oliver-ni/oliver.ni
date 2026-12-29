@@ -33,7 +33,7 @@ export type Riding = Readonly<{ kind: 'riding'; holds: Holds }>;
 /** Tumbling in the octopus's gust: how small she's drawn, how many quarter turns round, and in which fur. */
 export type Tossed = Readonly<{ kind: 'tossed'; holds: Holds; size: number; turn: number; fur: Map<string, Rgb> | null }>;
 /** Inside the octopus, out of sight. */
-export type Swallowed = Readonly<{ kind: 'swallowed'; holds: Holds }>;
+type Swallowed = Readonly<{ kind: 'swallowed'; holds: Holds }>;
 /** One dot of a drawing: where it goes and its colour. */
 export type Dab = [x: number, y: number, rgb: Rgb];
 export type Petting = { plan: Plan | null; again: boolean; nod: boolean };
@@ -43,7 +43,7 @@ export type Body =
 
 // ── Which way she's turned ──────────────────────────────────────────────────────────────────────────────────────
 
-export type Side = 1 | -1 | number;
+type Side = 1 | -1 | number;
 /** The three ways of getting across the floor. */
 export type Gait = 'walk' | 'run' | 'stalk';
 
@@ -85,7 +85,7 @@ export type Spot = Readonly<{
 }>;
 /** The spots a scene has. A smaller room has fewer. */
 export type Spots = Readonly<Partial<Record<SpotName, Spot>>>;
-export type FloorArea = Readonly<{ left: number; right: number; top: number; bottom: number }>;
+type FloorArea = Readonly<{ left: number; right: number; top: number; bottom: number }>;
 /** What the reusable moves need to know about wherever the cats are. */
 export type Scene = Readonly<{
   floor: FloorArea; places: Spots; meetAt?: number;

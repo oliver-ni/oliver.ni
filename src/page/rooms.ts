@@ -14,7 +14,6 @@ const ROOM_AT: [RoomName, string][] = [
   ['cosy', '(max-width: 1099px)'],
   ['wide', '(min-width: 1100px) and (min-aspect-ratio: 3 / 2)'],
 ];
-export const ROOM_NAMES: RoomName[] = [...ROOM_AT.map(([name]) => name), 'full'];
 export const roomSizes = ROOM_AT.map(([name, media]) => [name, matchMedia(media)] as const);
 export const roomNow = (): RoomName => roomSizes.find(([, { matches }]) => matches)?.[0] ?? 'full';
 
