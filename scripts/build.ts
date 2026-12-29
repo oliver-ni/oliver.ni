@@ -1,14 +1,14 @@
 // @ts-nocheck: hand-drawn art and the code that assembles it; its exports are typed, its insides are not checked yet.
+import { LAMP_IN, lightsOf, PRINTER_X, ROOMS, SERVER_X, TV_X } from '../src/scene/room/light.ts';
+import { chairArms, chairBack, chairBase, chairSeat, chairStem } from '../src/scene/room/overlays.ts';
+import { noteCells, padBars, padLeft, padTiles, TARGET_Y } from '../src/scene/room/pad.ts';
+import { TABLE_DEPTH, TABLE_X } from '../src/scene/room/table.ts';
 import { mkdirSync } from 'node:fs';
-import { at, dot, glaze, rect, shape, stamp, standsAt, strokes, sunlight, save, saveNear } from './px.ts';
+import { at, dot, glaze, rect, save, saveNear, shape, stamp, standsAt, strokes, sunlight } from './px.ts';
 
 // Draws a room. From the top of the repository, `node scripts/build.ts cosy` (or full, snug, small or wide) draws the
 // room for one window size, and `node scripts/build.ts full 3` draws it with the TV's fourth chart. `npm run rooms` does all.
-import { ROOMS, LAMP_IN, PRINTER_X, SERVER_X, TV_X, lightsOf } from '../src/scene/light.ts';
 import { place } from './px.ts';
-import { chairArms, chairBack, chairBase, chairSeat, chairStem } from '../src/scene/overlays.ts';
-import { TARGET_Y, noteCells, padBars, padLeft, padTiles } from '../src/scene/pad.ts';
-import { TABLE_X, TABLE_DEPTH } from '../src/scene/table.ts';
 import { charts } from './charts.ts';
 
 const name = process.argv[2] ?? 'full';
@@ -740,7 +740,7 @@ rect(right-6,62,5,2,'K');
 dot(right-5,63,'pewter');
 dot(right-3,63,'silver');
 
-// Studio Display, silver pedestal and a blank screen, which pets.mjs draws the wallpapers on.
+// Studio Display, silver pedestal and a blank screen, which picture.ts draws the wallpapers on.
 shape('w',[54,218,228],[56,215,232]);
 rect(215,55,15,1,'k');
 rect(215,54,14,1,'N');
@@ -871,12 +871,12 @@ ggGGGGGGgLGGGGhh
 ...........h
 `);
 
-// Leave the desk leg, soil and floor exposed under the live layers in leaves.mjs.
+// Leave the desk leg, soil and floor exposed under the live layers in art/leaves.ts.
 });
 }
 
 // The pictures go in .rooms/, for webp.ts to pack. The first chart's also say what stands in front of what.
 const folder = number ? `.rooms/tv/${number}/` : `.rooms/${name}/`;
 mkdirSync(folder, { recursive: true });
-if (!number) saveNear(`src/scene/near/${name}.ts`);
+if (!number) saveNear(`src/scene/room/near/${name}.ts`);
 save(lightsOf(name), folder);

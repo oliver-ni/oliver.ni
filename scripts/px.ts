@@ -1,7 +1,7 @@
 // @ts-nocheck: hand-drawn art and the code that assembles it; its exports are typed, its insides are not checked yet.
-import { writeFileSync, type PathOrFileDescriptor } from 'node:fs';
+import { relight, times } from '../src/scene/room/light.ts';
+import { type PathOrFileDescriptor, writeFileSync } from 'node:fs';
 import { encodePng } from './png.ts';
-import { times, relight } from '../src/scene/light.ts';
 
 // The room is 288 wide. The floor runs on past both ends, mostly to the right, for windows wider than the scene.
 const edge = 200, width = 1088;

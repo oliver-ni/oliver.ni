@@ -1,13 +1,14 @@
 // What a visitor can do with a mouse, finger or keyboard: pet a cat, poke the octopus and light the dance pad.
-import { CENTRE, HEIGHT } from './cats.ts';
-import { sharedNest, squashOf } from './habits.ts';
-import { drawing } from './moves.ts';
-import { seatedOn } from './matic.ts';
-import { plushFrames } from './octopus.ts';
-import { panelAt } from './overlays.ts';
+import { CENTRE, HEIGHT } from './art/cats.ts';
+import { plushFrames } from './art/octopus.ts';
+import { sharedNest, squashOf } from './cat/furniture.ts';
+import { drawing } from './cat/moves.ts';
+import { seatedOn } from './matic/state.ts';
 import { EDGE, MARGIN } from './picture.ts';
+import { panelAt } from './room/overlays.ts';
 import type { Stage } from './stage.ts';
-import type { Cat, Point, Presses } from './types.ts';
+import type { Cat } from './cat/cat.ts';
+import type { Point, Presses } from './types.ts';
 
 // Keys laid out like the panels: QESZC for the left pad, and IPL,/ or the number pad for the right.
 const KEYS: Record<string, Point> = {
@@ -61,15 +62,15 @@ export function watchVisitor(canvas: HTMLCanvasElement, stage: Stage, pressed: (
 
   function covers(cat: Cat, [px, py]: Point, reach: number) {
     const [left, top] = [Math.round(cat.x), Math.round(cat.y) - (HEIGHT - 1)];
-    const cells = seatedOn(stage.show.sky.matic, cat) ?? drawing(cat);
+    const cells = seatedOn(stage.show.roomState.matic, cat) ?? drawing(cat);
     return cells.some(([x, y]: Point) =>
       Math.abs(left + (x - CENTRE) * cat.facing - px) <= reach && Math.abs(top + y - py) <= reach);
   }
 
   // The cat drawn at a spot, nearest first, or the octopus while it's sat on.
   function catAt(spot: Point): Cat | 'octopus' | undefined {
-    const { cats, sky } = stage.show;
-    if (sky.octopus.kind === 'swallowing') return;
+    const { cats, roomState } = stage.show;
+    if (roomState.octopus.kind === 'swallowing') return;
     const squash = squashOf(cats);
     if (squash && plushFrames.get(squash)!.mask.has(`${spot[0]},${spot[1]}`)) return 'octopus';
     if (sharedNest(cats)?.cells) return cuddlerAt(spot);

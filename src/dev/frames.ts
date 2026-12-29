@@ -1,12 +1,13 @@
 // Debug only: every cat animation, frame by frame.
-import { CENTRE, HEIGHT, WIDTH, coats, posesFor, shared, wideFor } from '../scene/cats.ts';
-import { drum, inDrum } from '../scene/overlays.ts';
-import { light, lightsOf, times } from '../scene/light.ts';
-import { furAt, soften } from '../scene/fur.ts';
-import { drumLight } from '../scene/litter.ts';
-import { makeCats } from '../scene/pets.ts';
-import type { PoseName } from '../scene/cats.ts';
-import type { Cat, NestCell, Rgb } from '../scene/types.ts';
+import { makeCats } from '../scene/apartment.ts';
+import { CENTRE, coats, HEIGHT, posesFor, shared, wideFor, WIDTH } from '../scene/art/cats.ts';
+import type { PoseName } from '../scene/art/cats.ts';
+import { furAt, soften } from '../scene/cat/fur.ts';
+import { drumLight } from '../scene/cat/litter-robot.ts';
+import { light, lightsOf, times } from '../scene/room/light.ts';
+import { inDrum } from '../scene/room/overlays.ts';
+import type { Cat } from '../scene/cat/cat.ts';
+import type { NestCell, Rgb } from '../scene/types.ts';
 
 // The gallery is lit as the full room is.
 const LIGHTS = lightsOf('full');
@@ -35,7 +36,7 @@ const at = (pose: PoseName, name: string, rate: number) =>
 function record(ask: string, wanted: (cat: Cat, taken: Taken[]) => boolean, tries = 40) {
   while (tries--) {
     const world = makeCats('full');
-    Object.assign(world.sky, { hour: 13, rise: 7.3, set: 17 });
+    Object.assign(world.roomState, { hour: 13, rise: 7.3, set: 17 });
     const cat = world.cats[0];
     world.ask(ask, cat);
     const taken: Taken[] = [];
