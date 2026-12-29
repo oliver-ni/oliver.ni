@@ -24,7 +24,7 @@ import type { Point, Rgb, Tossed } from './types.ts';
 
 // The canvas is as wide as the room's, so the browser scales both the same way. Only the middle is drawn on.
 // Room columns run from -EDGE to past the plant, so the spread-out room has somewhere to go.
-export const EDGE = 24, MARGIN = 200 - EDGE;
+export const EDGE = 24, MARGIN = 600 - EDGE;
 const WIDTH = 288 + EDGE + 40;
 
 const BLINK = 0.1;
