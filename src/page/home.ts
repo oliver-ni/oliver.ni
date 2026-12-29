@@ -50,7 +50,9 @@ document.querySelector('#octopus')!.addEventListener('click', () => cats.gulp())
 document.querySelector('#lamp')!.addEventListener('click', () => cats.switchLamp());
 
 // The room stays stopped across visits until it's started again.
-const pause = document.querySelector('#pause')!;
+const pause = document.querySelector<HTMLElement>('#pause')!;
+// Hidden in the page itself, so it isn't a dead button without this script.
+pause.hidden = false;
 function setPaused(paused: boolean) {
   cats.pause(paused);
   pause.setAttribute('aria-pressed', String(paused));

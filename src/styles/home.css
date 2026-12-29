@@ -661,6 +661,9 @@ body:has(#scene:hover) #pause, #pause[aria-pressed='true'] {
 #pause:hover, #pause:focus-visible {
   opacity: 0.7;
 }
+#pause[hidden] {
+  display: none;
+}
 #pause svg {
   width: calc(var(--px) * 7);
   height: calc(var(--px) * 7);
