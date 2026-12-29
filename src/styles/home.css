@@ -81,6 +81,7 @@
   :root {
     --head: calc(var(--font) * 23.2);
     --tall: 116;
+    --most: calc(var(--font) * 0.32);
   }
 }
 @media (min-width: 1100px) and (min-aspect-ratio: 3 / 2) and (max-aspect-ratio: 2099 / 1000) and (max-height: 700px) {
@@ -226,12 +227,12 @@ header p + p:not(.latest) {
 h1 {
   margin: 0;
   color: var(--link, #101828);
-  font: 400 6.4em/normal 'Oliver Ni', cursive;
+  font: 400 5.7em/normal 'Oliver Ni', cursive;
   white-space: nowrap;
 }
 header p {
   margin: 1em 0 0;
-  max-width: 47em;
+  max-width: 43em;
   font-size: 1em;
   line-height: 1.8125;
   text-wrap: pretty;
@@ -603,7 +604,12 @@ header p {
 /* Above the desk, the board clears the plant's leaves and stays to the right of the text. */
 @media (min-width: 1100px) and (min-aspect-ratio: 3 / 2) and (max-aspect-ratio: 2099 / 1000) {
   header {
-    margin-bottom: calc(-1.5em - var(--px) * 12 - 60px);
+    margin-bottom: calc(-2.75em - var(--px) * 12 - 60px);
+  }
+}
+@media (min-width: 1200px) and (min-aspect-ratio: 21 / 10) {
+  header {
+    margin-bottom: calc(1.25em - var(--px) * 3 - 60px);
   }
 }
 @media (min-width: 1100px) and (min-aspect-ratio: 3 / 2) {
