@@ -34,8 +34,8 @@ export function makeBackdrop(moving: HTMLCanvasElement, first: Phase, chosenChar
     const images: Partial<Record<RoomName, HTMLImageElement>> = {};
     const load = (room: RoomName) => images[room] ??= Object.assign(new Image(), {
       onload: paint,
-      // Tried again the next time the room is lit.
-      onerror: () => { delete images[room]; },
+      // Tried again the next time the room is lit, but not at once: `?play` lights it every frame.
+      onerror: () => setTimeout(() => { delete images[room]; }, 30_000),
       fetchPriority: lighting === 'dark' ? 'low' : 'high',
       src: roomUrl(room, lighting),
     });
