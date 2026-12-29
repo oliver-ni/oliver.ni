@@ -85,10 +85,11 @@ function startOf({ floor, places }: Home, other: Start | null): Start {
     const perch = pick(seats);
     return { perch, at: places[perch]!.at, asleep: false };
   }
-  for (;;) {
-    const at: Point = [Math.round(between(floor.left, floor.right)), Math.round(between(floor.top, floor.bottom))];
-    if (!other || other.perch || Math.abs(at[0] - other.at[0]) >= APART) return { perch: null, at, asleep: false };
-  }
+  const x = Math.round(between(floor.left, floor.right)), y = Math.round(between(floor.top, floor.bottom));
+  const crowded = other && !other.perch && Math.abs(x - other.at[0]) < APART;
+  // Step to the side that has room. The smallest floor is a pixel short of that for a cat in its middle.
+  const clear = crowded ? (other.at[0] - APART >= floor.left ? other.at[0] - APART : other.at[0] + APART) : x;
+  return { perch: null, at: [clamp(clear, floor.left, floor.right), y], asleep: false };
 }
 
 // Where they always are for a trick being checked: Stack up and near everything, Heap asleep out of the way.

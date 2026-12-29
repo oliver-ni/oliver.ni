@@ -6,7 +6,7 @@ import { FPS } from './cat/moves.ts';
 import { lampIsOn, makePicture } from './picture.ts';
 import { knockOff, lampAtTurn, playBirds, setLamp, smackOff, tangle } from './room/gadgets.ts';
 import type { Home } from './room/layout.ts';
-import { times } from './room/light.ts';
+import { ROOMS, times } from './room/light.ts';
 import type { RoomName, Time } from './room/light.ts';
 import type { Cat } from './cat/cat.ts';
 import type { Act, RoomState } from './types.ts';
@@ -39,7 +39,7 @@ export type Stage = {
 export type Cats = ReturnType<typeof startCats>;
 
 export function startCats(canvas: HTMLCanvasElement, egg: string, name: RoomName) {
-  const trick = EGGS[egg];
+  const egged = EGGS[egg], trick = egged && (egged.fits?.(ROOMS[name]) ?? true) ? egged : null;
   const stage: Stage = {
     show: makeCats(name, null, !!trick),
     base: null,
@@ -47,7 +47,7 @@ export function startCats(canvas: HTMLCanvasElement, egg: string, name: RoomName
   };
   const draw = makePicture(canvas, stage);
   const presses = watchVisitor(canvas, stage);
-  if (trick && (trick.fits?.(stage.show.home.room) ?? true)) {
+  if (trick) {
     stage.show.roomState.nextBird = 300;
     stage.show.cats[0].ask(trick.act);
   }
