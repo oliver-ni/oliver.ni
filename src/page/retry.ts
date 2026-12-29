@@ -13,7 +13,12 @@ function retry(file: object, again: () => void) {
   return true;
 }
 
-export const retryImage = (image: HTMLImageElement) => retry(image, () => { image.src = image.src; });
+/** Hides the browser's broken-image icon until `image` loads. */
+export function retryImage(image: HTMLImageElement) {
+  image.style.visibility = 'hidden';
+  image.addEventListener('load', () => { image.style.visibility = ''; }, { once: true });
+  return retry(image, () => { image.src = image.src; });
+}
 
 /** Settles when `image` can be drawn, however many tries that takes. */
 export async function loaded(image: HTMLImageElement) {
