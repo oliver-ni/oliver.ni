@@ -17,12 +17,9 @@ const KEYS: Record<string, Point> = {
   Numpad7: [52, 101], Numpad9: [76, 101], Numpad5: [64, 107], Numpad1: [52, 113], Numpad3: [77, 113],
 };
 const TYPING = 'input, textarea, select, [contenteditable]';
-// How long after a panel is let go a still page is redrawn without it.
-const REDRAW_MS = 150;
 
-/** Listens to the visitor. `pressed` is called on a still page when the pad is pressed, and that long after it's let go. */
-export function watchVisitor(canvas: HTMLCanvasElement, stage: Stage, pressed: () => void) {
-  const { still } = stage;
+/** Listens to the visitor. A paused room takes no presses. */
+export function watchVisitor(canvas: HTMLCanvasElement, stage: Stage) {
   const scene = canvas.parentElement!;
   // Wide windows take clicks on a layer over the canvas, so the board above it stays clickable.
   const surfaces = [canvas, scene.querySelector<HTMLElement>('#touch')!];
@@ -36,7 +33,6 @@ export function watchVisitor(canvas: HTMLCanvasElement, stage: Stage, pressed: (
   let picked: Cat | 'octopus' | null | undefined = null;
 
   const onPad = (x: number, y: number) => !!panelAt(x - stage.show.home.room.tvIn, y);
-  const later = () => setTimeout(pressed, REDRAW_MS);
 
   function spotAt(event: MouseEvent): Point {
     const box = canvas.getBoundingClientRect();
@@ -80,29 +76,27 @@ export function watchVisitor(canvas: HTMLCanvasElement, stage: Stage, pressed: (
   }
 
   function touch(event: PointerEvent) {
-    if (picked || event.button || !onPad(...spotAt(event))) return;
+    if (stage.paused || picked || event.button || !onPad(...spotAt(event))) return;
     touches.set(event.pointerId, spotAt(event));
     tapped.push(spotAt(event));
-    if (still.matches) pressed();
   }
 
   function hover(surface: HTMLElement, event: PointerEvent) {
     const [x, y] = spotAt(event);
-    surface.style.cursor = panelAt(x - stage.show.home.room.tvIn, y) || (!still.matches && catAt([x, y])) ? 'pointer' : '';
+    surface.style.cursor = !stage.paused && (panelAt(x - stage.show.home.room.tvIn, y) || catAt([x, y])) ? 'pointer' : '';
   }
 
   function keyDown(event: KeyboardEvent) {
     const modified = event.ctrlKey || event.metaKey || event.altKey;
-    if (!KEYS[event.code] || modified || (event.target as Element).closest?.(TYPING)) return;
+    if (stage.paused || !KEYS[event.code] || modified || (event.target as Element).closest?.(TYPING)) return;
     // Firefox opens its find bar on a slash.
     if (event.code === 'Slash' && !event.shiftKey) event.preventDefault();
     heldKeys.add(event.code);
-    if (still.matches) pressed();
   }
 
   // Cats are drawn over the lamp, octopus and monitor, so they get the click first.
   scene.addEventListener('pointerdown', (event) => {
-    picked = event.button || still.matches ? null : catAt(spotAt(event));
+    picked = event.button || stage.paused ? null : catAt(spotAt(event));
   }, true);
   scene.addEventListener('click', (event) => {
     if (!picked || !event.detail) return;
@@ -122,11 +116,11 @@ export function watchVisitor(canvas: HTMLCanvasElement, stage: Stage, pressed: (
     if (touches.has(event.pointerId)) touches.set(event.pointerId, spotAt(event));
   });
   for (const type of ['pointerup', 'pointercancel'] as const) addEventListener(type, (event) => {
-    if (touches.delete(event.pointerId) && still.matches) later();
+    touches.delete(event.pointerId);
   });
   addEventListener('keydown', keyDown);
   addEventListener('keyup', (event) => {
-    if (heldKeys.delete(event.code) && still.matches) later();
+    heldKeys.delete(event.code);
   });
   addEventListener('blur', () => { heldKeys.clear(); touches.clear(); });
 

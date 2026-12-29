@@ -144,5 +144,4 @@ export interface RoomState {
   /** Seconds each arrow of the dance pad stays lit, in the order of `litArrows`. */
   pad: number[];
   /** The visitor asked for reduced motion. */
-  calm: boolean;
 }

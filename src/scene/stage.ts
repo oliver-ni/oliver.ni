@@ -31,7 +31,8 @@ export type Stage = {
   show: ReturnType<typeof makeCats>;
   // The two times of day the room is between, set by relight().
   base: { from: Time; to: Time; mix: number } | null;
-  still: MediaQueryList;
+  // The visitor has stopped the room. No time passes and nothing moves until it's started again.
+  paused: boolean;
 };
 
 /** The page's handle on the cats: what it can ask of them, and what it can read. */
@@ -41,15 +42,10 @@ export function startCats(canvas: HTMLCanvasElement, egg: string, name: RoomName
   const stage: Stage = {
     show: makeCats(name),
     base: null,
-    still: matchMedia('(prefers-reduced-motion: reduce)'),
+    paused: false,
   };
-  stage.show.roomState.calm = stage.still.matches;
   const draw = makePicture(canvas, stage);
-  // A still page is redrawn when the visitor presses something. No time passes: the frames below count it.
-  const presses = watchVisitor(canvas, stage, () => {
-    stage.show.watch(0, presses());
-    draw();
-  });
+  const presses = watchVisitor(canvas, stage);
   const trick = EGGS[egg];
   if (trick && (trick.fits?.(stage.show.home.room) ?? true)) {
     stage.show.roomState.nextBird = 300;
@@ -61,14 +57,15 @@ export function startCats(canvas: HTMLCanvasElement, egg: string, name: RoomName
   let last: number|null = null, owed = 0, moved = false;
   requestAnimationFrame(function frame(t: number) {
     requestAnimationFrame(frame);
-    const { show, still } = stage;
-    show.roomState.calm = still.matches;
+    if (stage.paused) {
+      last = null;
+      return;
+    }
     owed = Math.min(LONGEST_STEP, owed + (t - (last ?? t)) / 1000);
     last = t;
     if (owed + SLACK < TICK) return;
-    // With reduced motion the cats hold still and nothing is redrawn, but the monitor's clock keeps running.
-    for (; owed + SLACK >= TICK; owed -= TICK) (still.matches ? show.watch : show.step)(TICK, presses());
-    if (!still.matches) draw();
+    for (; owed + SLACK >= TICK; owed -= TICK) stage.show.step(TICK, presses());
+    draw();
   });
 
   // Both baskets are in the same place in every room, so a nap for two keeps its plans through a resize.
@@ -80,7 +77,13 @@ export function startCats(canvas: HTMLCanvasElement, egg: string, name: RoomName
     get roomState() { return stage.show.roomState; },
     get matic() { return stage.show.matic; },
     step: (dt: number) => stage.show.step(dt),
-    gulp: () => { if (!stage.still.matches) stage.show.gulp(); },
+    gulp: () => { if (!stage.paused) stage.show.gulp(); },
+    get paused() { return stage.paused; },
+    // Drawn once here, in case the room is stopped before its first frame.
+    pause(paused: boolean) {
+      stage.paused = paused;
+      if (stage.base) draw();
+    },
     switchLamp() {
       if (!stage.base) return;
       stage.show.roomState.lamp = setLamp(!lampIsOn(stage));
@@ -116,7 +119,7 @@ export function startCats(canvas: HTMLCanvasElement, egg: string, name: RoomName
       const dark = from === times.night && to === times.night;
       if (dark !== roomState.dark) roomState.lamp = lampAtTurn(roomState.lamp);
       roomState.dark = dark;
-      if (stage.still.matches || moved) draw();
+      if (stage.paused || moved) draw();
       moved = false;
     },
   };

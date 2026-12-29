@@ -39,7 +39,7 @@ const HEAP = {
 
 const ASLEEP = ['curl', 'sleep', 'together'];
 // What a new room keeps from the one before.
-const KEPT: (keyof RoomState)[] = ['hour', 'rise', 'set', 'dark', 'nextBird', 'nextPrank', 'nextDance', 'lastPrank', 'leaves', 'age', 'screen', 'pad', 'calm'];
+const KEPT: (keyof RoomState)[] = ['hour', 'rise', 'set', 'dark', 'nextBird', 'nextPrank', 'nextDance', 'lastPrank', 'leaves', 'age', 'screen', 'pad'];
 // Where each cat is spat out to, either side of the rug.
 const landings = ({ rug }: Home): Point[] => [[rug[0] + 44, 113], [rug[0] - 40, 120]];
 // The closest two cats may start on the floor.
@@ -57,7 +57,7 @@ function makeRoomState(): RoomState {
     hour: 12, rise: 7, set: 17, monitor: slideshow, nextBird: between(40, 120), cycling: 0, odor: 0,
     nextPrank: between(60, 200), nextDance: between(20, 60), lastPrank: null, dark: false, lamp: follows,
     printer: fine, octopus: resting, matic: { kind: 'docked' }, leaves: freshLeaves(),
-    age: 0, screen: freshScreen, pad: litArrows.map(() => 0), calm: false,
+    age: 0, screen: freshScreen, pad: litArrows.map(() => 0),
   };
 }
 
@@ -178,7 +178,7 @@ function tickGadgets({ room }: Home, roomState: RoomState, dt: number) {
   roomState.nextDance -= dt;
   roomState.printer = printerAfter(roomState.printer, dt);
   // The birds wait for a logo to fade out before they cut in.
-  const birdsWait = roomState.monitor.kind === 'slideshow' && !canCutIn(roomState.screen, roomState.calm);
+  const birdsWait = roomState.monitor.kind === 'slideshow' && !canCutIn(roomState.screen);
   if (room.desk && (roomState.nextBird -= dt) < 0 && roomState.monitor.kind !== 'off' && !birdsWait) {
     [roomState.monitor, roomState.nextBird] = [playBirds(between(50, 80)), between(200, 400)];
   }
@@ -197,12 +197,12 @@ function pressPad({ room }: Home, cats: Cat[], roomState: RoomState, { held, tap
   });
 }
 
-// Time passes on the monitor and the pad even while the cats hold still.
+// Time passes on the monitor and the pad.
 function watch({ home, cats, roomState }: Show, dt: number, presses: Presses) {
   roomState.age += dt;
   const { kind } = roomState.monitor;
   const shows = kind === 'birds' ? 'birds' : kind === 'slideshow' && home.room.desk ? 'slideshow' : 'nothing';
-  roomState.screen = screenAfter(roomState.screen, dt, shows, roomState.calm);
+  roomState.screen = screenAfter(roomState.screen, dt, shows);
   pressPad(home, cats, roomState, presses, dt);
 }
 
@@ -249,8 +249,6 @@ export function makeCats(name: RoomName = 'full', before: Before | null = null) 
     gulp: () => gulp(show),
     /** The one way time passes. `presses` is what the visitor is doing to the pad. */
     step: (dt: number, presses = NO_PRESSES) => step(show, dt, presses),
-    /** Time passing for the gadgets alone, while reduced motion holds the cats still. */
-    watch: (dt: number, presses = NO_PRESSES) => watch(show, dt, presses),
     // The same cats carry on with what they're doing in another room.
     rehome(to: RoomName) {
       show.home = homeOf(to);

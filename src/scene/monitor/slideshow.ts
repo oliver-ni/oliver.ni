@@ -53,8 +53,6 @@ const crabCues = photos.flatMap(([name, ...link], photo): Cue[] => [
 const lastCue = logoCue(lastLogo);
 const plainRound = [...logos.map(logoCue), lastCue];
 const crabRound: Cue[] = [...logos.slice(0, -1).map(logoCue), { ...logoCue(logos.at(-1)!), wave: true }, ...crabCues, lastCue];
-// Reduced motion skips the quick poses.
-const calmCrabRound = crabRound.filter((cue) => !cue.pose);
 
 /**
  * The monitor's own clock. `seconds` is how long the slideshow has played, which stops while the birds are on;
@@ -64,50 +62,50 @@ export type Screen = Readonly<{ seconds: number; birdAge: number; crabs: readonl
 export const freshScreen: Screen = { seconds: 0, birdAge: 0, crabs: [] };
 
 const CRAB_ODDS = 1 / 3;
-const roundOf = (crab: boolean | undefined, calm: boolean) => crab ? (calm ? calmCrabRound : crabRound) : plainRound;
+const roundOf = (crab: boolean | undefined) => crab ? crabRound : plainRound;
 const lengthOf = (round: Cue[]) => round.reduce((sum, { lasts }) => sum + lasts, 0);
 
 /**
  * The screen a moment later. `shows` is what's on it: the birds hold the slideshow's clock, and a round the slideshow
  * is seen to reach for the first time rolls for its crab.
  */
-export function screenAfter(screen: Screen, dt: number, shows: 'slideshow' | 'birds' | 'nothing', calm: boolean): Screen {
+export function screenAfter(screen: Screen, dt: number, shows: 'slideshow' | 'birds' | 'nothing'): Screen {
   if (shows === 'birds') return { ...screen, birdAge: screen.birdAge + dt };
   const seconds = screen.seconds + dt, crabs = [...screen.crabs];
   if (shows === 'slideshow') {
-    for (let left = seconds, n = 0; left >= 0; n++) left -= lengthOf(roundOf(crabs[n] ??= Math.random() < CRAB_ODDS, calm));
+    for (let left = seconds, n = 0; left >= 0; n++) left -= lengthOf(roundOf(crabs[n] ??= Math.random() < CRAB_ODDS));
   }
   return { seconds, birdAge: 0, crabs };
 }
 
-function cueAt({ seconds, crabs }: Screen, calm: boolean, ahead = 0) {
+function cueAt({ seconds, crabs }: Screen, ahead = 0) {
   let into = seconds + ahead, n = 0;
-  while (into >= lengthOf(roundOf(crabs[n], calm))) into -= lengthOf(roundOf(crabs[n++], calm));
-  const round = roundOf(crabs[n], calm);
+  while (into >= lengthOf(roundOf(crabs[n]))) into -= lengthOf(roundOf(crabs[n++]));
+  const round = roundOf(crabs[n]);
   let i = 0;
   while (i < round.length - 1 && into >= round[i].lasts) into -= round[i++].lasts;
   const cue = round[i];
   return { ...cue, into, shown: Math.min(1, Math.max(0, Math.min(into, cue.lasts - into) / FADE)) };
 }
 
-export function photoAt(screen: Screen, calm: boolean) {
-  const { photo, shown } = cueAt(screen, calm);
+export function photoAt(screen: Screen) {
+  const { photo, shown } = cueAt(screen);
   return photo === undefined ? null : { index: photo, opacity: shown };
 }
 
 // Whether to start loading the photos.
-export const photosSoon = (screen: Screen, calm: boolean) => cueAt(screen, calm, LOGO).photo !== undefined || photoAt(screen, calm) !== null;
+export const photosSoon = (screen: Screen) => cueAt(screen, LOGO).photo !== undefined || photoAt(screen) !== null;
 
 // Another picture can cut in as a logo fades out, but not between Ferris waving and the last photo.
-export function canCutIn(screen: Screen, calm: boolean) {
-  const { lasts, into, wave } = cueAt(screen, calm);
+export function canCutIn(screen: Screen) {
+  const { lasts, into, wave } = cueAt(screen);
   return lasts === LOGO && !wave && lasts - into < FADE / 3;
 }
 
-export const linkAt = (screen: Screen, calm: boolean) => cueAt(screen, calm).link;
+export const linkAt = (screen: Screen) => cueAt(screen).link;
 
-export function wallpaper(screen: Screen, calm: boolean): Picture {
-  const { draw, into, shown } = cueAt(screen, calm);
+export function wallpaper(screen: Screen): Picture {
+  const { draw, into, shown } = cueAt(screen);
   if (!draw) return [];
   const cells = draw(into);
   return shown < 1 ? cells.map(([x, y, rgb]) => [x, y, rgb.map((v) => v * shown)]) : cells;
