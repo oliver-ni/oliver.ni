@@ -62,25 +62,28 @@ GgG
 GG
 `);
 
-const right = stamp(290,69,`
-..ggg....gg
-.gGGGg..ggGg
-gGGGGGggGGGGg
-gGGGGGLGGGGGGg
-gggGGGGgGGGGGh
-..hggGGgGGGGGh
-.....GGGgGh
-.gGGGGGGgG
-.hGGGGGGGgGGGg
-..GGG..GGgGGGh
-..hh...hGGgGGh
-.......hGGgGGh
-........GGGgGh
-.........hGgGh
-..........GGGh
-...........GGh
-............Gh
-.............h
+// The split blade curls in over its own shadow, clear of the dock.
+const right = stamp(288,67,`
+...ggg...ggg
+..gGGGg.gGGGg
+.gGGGGgGGGGGGg
+.gGGGGLGGGGGGh
+.ggGGGGgGGGgh
+..hggGGgGGh
+....hGGgG
+..ggGGGgGGg
+.gGGGGGgGGh
+.hGGGGGGgGh
+..GGG.GGgGh
+..hh..GGgG
+.....hGGgG
+....hGGGgG
+....hhGGgG
+......hGGG
+.......GGG
+.......hGG
+........GG
+.........h
 `);
 
 const whole = {
@@ -96,13 +99,13 @@ const whole = {
     leaf: front,
   },
   right: {
-    shadow: rows('m', 90, [295,299], [295,302], [297,303], [301,303]),
+    shadow: rows('m', 90, [292,295], [292,297], [294,298], [296,298]),
     stem: rows('G', 68, [292,294], [290,291], [289,290], 289, 288, 288, 287, 287, 286, 286, 285, 285, 284),
     leaf: right,
   },
 };
 
-const tips = { left: [260,79], front: [279,78], right: [303,86] };
+const tips = { left: [260,79], front: [279,78], right: [297,86] };
 
 function move(cells: any[][], dx: number, dy: number) {
   return cells.map(([x, y, key]) => [x + dx, y + dy, key]);
@@ -414,7 +417,7 @@ G`) },
 y..L
 .....y
 .y`),
-    leaf: move(right, -2, 2),
+    leaf: move(right, -3, 2),
     shadow: move(whole.right.shadow, -1, 0),
   },
   fall1: {
@@ -423,16 +426,16 @@ y..L
 ..GG
 .G
 L`),
-    leaf: move(right, -1, 6),
-    shadow: rows('m', 94, [294,299], [295,302], [298,302]),
+    leaf: move(right, -4, 6),
+    shadow: rows('m', 94, [291,295], [292,297], [295,297]),
   },
   fall2: {
-    stem: stamp(290, 78, `
+    stem: stamp(287, 78, `
 L
 .G
 ..G
 ...G`),
-    leaf: stamp(292, 81, `
+    leaf: stamp(289, 81, `
 .ggg..gg
 gGGGggGGg
 gGGGgGGGG
@@ -443,29 +446,29 @@ hGGGgGGGh
 ..Gh.GgGG
 .....hGgG
 ......GgG
-......hGGh
-.......GGh
-........Gh
-.........h`),
-    shadow: rows('m', 97, [294,298], [293,301], [296,302]),
+......hGh
+.......GG
+.......hGh
+........h`),
+    shadow: rows('m', 97, [291,295], [290,298], [293,299]),
   },
   fall3: {
-    stem: stamp(288, 86, `
+    stem: stamp(286, 86, `
 Lgg
 ...G
 ....G`),
-    leaf: stamp(289, 87, `
+    leaf: stamp(287, 87, `
 ..ggg..ggg
 .gLLggggggg
-ggggLLggggGg
-GgggggLgggGh
+ggggLLggggG
+GgggggLggGh
 ...GgggLggg
-.gggggggLgggg
+.gggggggLgg
 .hGGG..ggLLggg
 ...h....GggLLgg
 .........hGGggg
 ............hGGh`),
-    shadow: rows('m', 100, [292,299], [290,303], [294,303]),
+    shadow: rows('m', 100, [290,297], [288,301], [292,301]),
   },
   fall4: {
     stem: stamp(286, 96, `
@@ -519,20 +522,20 @@ gLyLg
   },
   open: {
     stem: rows('G', 70, [290,291], 289, 288, 288, 287, 287, 286, 286, 285, 285, 284),
-    leaf: stamp(290, 70, `
+    leaf: stamp(289, 70, `
 .gg...gg
 gLLg.gggg
 ggggLggggG
 gggggLgggG
 ...ggLggG
 .gggggLggg
-.Ggg..gLggG
-..G...GgLgG
-.......GggG
-........Ggg
-.........GG
-..........G`),
-    shadow: rows('m', 90, [295,298], [296,300], [298,300]),
+.Ggg..gLgG
+..G...GgLG
+.......GgG
+.......Ggg
+........GG
+........G`),
+    shadow: rows('m', 90, [293,296], [294,297], [296,297]),
   },
 };
 
