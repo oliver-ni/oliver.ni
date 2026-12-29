@@ -166,8 +166,8 @@ header p a span {
   white-space: nowrap;
 }
 /* A logo sits closer to its own name than to the word before it. */
-header p .gap {
-  word-spacing: 0.09em;
+header p .logo-link {
+  margin-left: calc(0.09em - 2px);
 }
 header p img {
   height: auto;

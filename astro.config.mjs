@@ -1,3 +1,4 @@
+import mdx from '@astrojs/mdx';
 import { defineConfig } from 'astro/config';
 
 // Pages for working on the site, which the built site doesn't have.
@@ -19,5 +20,5 @@ export default defineConfig({
   // Left as written: squeezing the HTML drops the spaces before the logos in the intro.
   compressHTML: false,
   devToolbar: { enabled: false },
-  integrations: [devPages],
+  integrations: [mdx(), devPages],
 });
