@@ -275,7 +275,7 @@ header p {
   position: relative;
   box-shadow: calc(var(--w) * 0.035) calc(var(--w) * 0.04) 0 rgb(72 36 20 / 0.4);
 }
-/* Every button takes on some of the room's light, and flat ones get a raised edge like the others have. */
+/* Every button takes on some of the room's light, and those without a raised edge get one. */
 .board #buttons span::before, .board #buttons span::after {
   content: '';
   position: absolute;
@@ -286,7 +286,7 @@ header p {
   background: var(--lit, #fff);
   mix-blend-mode: multiply;
 }
-.board #buttons span.flat::after {
+.board #buttons span.add-edge::after {
   /* Borders meet on the diagonal, so the light and dark edges do too. */
   border: calc(var(--w) * 0.02) solid;
   border-color: rgb(255 255 255 / 0.5) rgb(0 0 0 / 0.38) rgb(0 0 0 / 0.38) rgb(255 255 255 / 0.5);
