@@ -5,10 +5,11 @@ import Board from '../components/Board.astro';
 import LatestPost from '../components/LatestPost.astro';
 import Room from '../components/Room.astro';
 import Intro from '../content/intro.mdx';
+import Clock from '../components/Clock.astro';
 ---
 <Base firstPaint="src/page/first-paint-home.ts" class="board">
   <header>
-    <h1>Oliver Ni</h1>
+    <h1>Oliver Ni<Clock /></h1>
     <Intro />
     <LatestPost />
     <Board />

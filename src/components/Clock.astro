@@ -1,0 +1,141 @@
+<span id="berkeley" hidden>
+  <canvas width="35" height="35" aria-hidden="true"></canvas>
+  <canvas width="60" height="14" aria-hidden="true"></canvas>
+  <span>Berkeley, CA <time></time></span>
+</span>
+
+<script>
+  import { params, phaseAt, sunNow } from '../page/daylight';
+  import { roomNow } from '../page/rooms';
+  import { drawClock } from '../scene/room/clock';
+
+  // Placement study. Move the wall version out of the heading's stacking context.
+  const clock = document.querySelector<HTMLElement>('#berkeley')!;
+  const placement = params.get('clock');
+  if (placement === 'wall' || placement === 'signature') {
+    if (placement === 'wall') document.body.append(clock);
+    document.body.dataset.clock = placement;
+    clock.hidden = false;
+    const [dial, plate] = clock.querySelectorAll('canvas');
+    const now = sunNow();
+    const minutes = Math.round(now.hour * 60);
+    const hours = Math.floor(minutes / 60);
+    clock.querySelector('time')!.textContent =
+      `${hours % 12 || 12}:${String(minutes % 60).padStart(2, '0')} ${hours < 12 ? 'AM' : 'PM'}`;
+    const draw = () => drawClock(dial, plate, now.hour, phaseAt(now.hour, now), roomNow());
+    draw();
+    addEventListener('resize', draw);
+  }
+</script>
+
+<style is:global>
+  #berkeley:not([hidden]) {
+    display: flex;
+    align-items: center;
+    font: 1rem/1.4 Absans, sans-serif;
+    color: var(--text);
+  }
+  #berkeley canvas {
+    image-rendering: pixelated;
+    width: calc(35 * var(--tick));
+  }
+  [data-clock="wall"] {
+    --tick: round(nearest, clamp(2px, var(--px) * 0.75, 4px), var(--dot));
+    --tag: round(nearest, clamp(1.5px, var(--tick) / 2, 2px), var(--dot));
+    --base: calc(94 * var(--px));
+    --top: calc(var(--base) + var(--px) + 35 * var(--tick) + 14 * var(--tag));
+  }
+  [data-clock="wall"] #berkeley {
+    position: absolute;
+    flex-direction: column;
+    left: max(23 * var(--px), 30 * var(--tag) + 3 * var(--px));
+    bottom: var(--base);
+    transform: translateX(-50%);
+    gap: var(--px);
+  }
+  [data-clock="wall"] #berkeley canvas + canvas {
+    width: calc(60 * var(--tag));
+  }
+  [data-clock="wall"] #berkeley > span, [data-clock="signature"] #berkeley canvas + canvas {
+    display: none;
+  }
+  @media (min-width: 640px) {
+    [data-clock="wall"] #aside {
+      left: max(42 * var(--px), 60 * var(--tag) + 6 * var(--px));
+    }
+    /* Where the clock is taller than the board, clear the last line of text. */
+    [data-clock="wall"] header {
+      margin-bottom: calc(max(7 * var(--px) + 8px, var(--top) - 128 * var(--px) + 1em) - 60px);
+    }
+  }
+  @media (min-width: 1100px) {
+    [data-clock="wall"] header {
+      margin-bottom: calc(max(2.25em - var(--px) * 3, var(--top) - 128 * var(--px) + 1em) - 60px);
+    }
+  }
+  @media (min-width: 1100px) and (min-aspect-ratio: 3/2) {
+    [data-clock="wall"] {
+      /* Hang above the printer, moving up over the TV on very short screens. */
+      --base: clamp(84 * var(--px), 60 * var(--tag) + 54 * var(--px), 94 * var(--px));
+    }
+    [data-clock="wall"] #aside {
+      left: max(var(--px) * 243, var(--font) * 50.5);
+    }
+    [data-clock="wall"] header {
+      margin-bottom: calc(var(--top) - 128 * var(--px) + 1em - 60px);
+    }
+    [data-clock="wall"] #berkeley {
+      left: calc(var(--in) + min(106 * var(--px), 119 * var(--px) - 30 * var(--tag)));
+    }
+  }
+  @media (max-width: 639px) {
+    [data-clock="wall"] {
+      --tick: round(nearest, 2.5px, var(--dot));
+      --base: calc(90 * var(--px) + 12px);
+    }
+    [data-clock="wall"] #berkeley {
+      left: max(30 * var(--tag) + 12px, 47 * var(--px));
+    }
+    [data-clock="wall"] #scroll {
+      /* Leave the height of the clock between the board and TV. */
+      padding-top: calc(60px + var(--top) - 120 * var(--px) + 1em);
+    }
+  }
+  [data-clock="signature"] h1 {
+    display: flex;
+    gap: 0.3em;
+    align-items: center;
+  }
+  [data-clock="signature"] #berkeley {
+    --tick: round(nearest, 2.5px, var(--dot));
+    gap: 0.65em;
+  }
+  #berkeley time {
+    display: block;
+    color: var(--link);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 530px) {
+    [data-clock="signature"] h1 {
+      font-size: min(6.4rem, calc((100vw - 154px) / 2.38));
+      gap: 14px;
+    }
+    [data-clock="signature"] #berkeley {
+      --tick: round(down, 2.5px, var(--dot));
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.825rem;
+    }
+    #berkeley > span { text-align: center }
+  }
+  @media (min-width: 1200px) and (min-aspect-ratio: 21/10) {
+    [data-clock="wall"] #aside {
+      left: calc(var(--in) + var(--px) * 243);
+    }
+    [data-clock="signature"] h1 {
+      flex-direction: column;
+      align-items: start;
+      gap: 0.16em;
+    }
+  }
+</style>
