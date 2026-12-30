@@ -13,7 +13,7 @@ import { canCutIn, freshScreen, screenAfter } from './monitor/slideshow.ts';
 import { gulping, swallowed } from './octopus/swallow.ts';
 import { fine, follows, monitorAfter, playBirds, printerAfter, resting, slideshow, unknocked } from './room/gadgets.ts';
 import { cleaningRoute, homeOf } from './room/layout.ts';
-import type { Home } from './room/layout.ts';
+import type { Home, PerchName } from './room/layout.ts';
 import type { RoomName } from './room/light.ts';
 import { litArrows, panelAt } from './room/overlays.ts';
 import { freshLeaves, LEAF_LIFE } from './room/plant.ts';
@@ -66,21 +66,61 @@ function* sleepIn(cat: Cat): Plan {
   yield* wake(cat);
 }
 
-function makePair(home: Home): [Cat, Cat] {
-  const stack = makeCat(home, coats.tabby, STACK, home.room.extras ? [212, 116] : [150, 116]);
-  const heap = makeCat(home, coats.gray, HEAP, home.places.top.at, { sleepy: 0.6 });
-  heap.show('sleep');
-  whereaboutsOf(heap).startAt('top', ...home.places.top.at);
+/** Where a cat is when the visitor walks in: settled on a spot, or on the floor (null). */
+type Start = { perch: PerchName | null; at: Point; asleep: boolean };
+// The spots a cat is found napping or sitting on, and the ones she only sits on.
+const BEDS: PerchName[] = ['top', 'basket', 'couch'], SEATS: PerchName[] = ['deskLeft', 'deskRight'];
+const pick = <Value>(from: Value[]) => from[Math.floor(Math.random() * from.length)];
+
+// Somewhere different on each visit, never where the other cat already is.
+function startOf({ floor, places }: Home, other: Start | null): Start {
+  const free = (perch: PerchName) => places[perch] && perch !== other?.perch;
+  const beds = BEDS.filter(free), seats = SEATS.filter(free);
+  const roll = Math.random();
+  if (roll < 0.4 && beds.length) {
+    const perch = pick(beds);
+    return { perch, at: places[perch]!.at, asleep: Math.random() < 0.6 };
+  }
+  if (roll < 0.55 && seats.length) {
+    const perch = pick(seats);
+    return { perch, at: places[perch]!.at, asleep: false };
+  }
+  const x = Math.round(between(floor.left, floor.right)), y = Math.round(between(floor.top, floor.bottom));
+  const crowded = other && !other.perch && Math.abs(x - other.at[0]) < APART;
+  // Step to the side that has room. The smallest floor is a pixel short of that for a cat in its middle.
+  const clear = crowded ? (other.at[0] - APART >= floor.left ? other.at[0] - APART : other.at[0] + APART) : x;
+  return { perch: null, at: [clamp(clear, floor.left, floor.right), y], asleep: false };
+}
+
+// Where they always are for a trick being checked: Stack up and near everything, Heap asleep out of the way.
+function usualStarts({ room, places }: Home): Start[] {
+  return [
+    { perch: null, at: room.extras ? [212, 116] : [150, 116], asleep: false },
+    { perch: 'top', at: places.top.at, asleep: true },
+  ];
+}
+
+function makePair(home: Home, usual: boolean): [Cat, Cat] {
+  const first = startOf(home, null), starts = usual ? usualStarts(home) : [first, startOf(home, first)];
+  const [stack, heap] = [[coats.tabby, STACK], [coats.gray, HEAP]].map(([coat, nature], i) => {
+    const { perch, at, asleep } = starts[i];
+    const cat = makeCat(home, coat as Coat, nature as Nature, at, asleep ? { sleepy: 0.6 } : undefined);
+    whereaboutsOf(cat).startAt(perch, ...at);
+    if (asleep) cat.show('sleep');
+    else if (!perch) cat.snapTo(pick([-1, 1]));
+    return cat;
+  });
   Cat.pairUp(stack, heap);
   return [stack, heap];
 }
 
-function startDay([stack, heap]: [Cat, Cat], roomState: RoomState) {
-  stack.begin(live(stack, roomState, (cat: Cat) => sit(cat, 2)));
-  heap.begin(live(heap, roomState, function* (cat: Cat): Plan {
-    yield* sleepIn(cat);
-    cat.needs.sleepy = 0;
-  }));
+function startDay(cats: [Cat, Cat], roomState: RoomState) {
+  for (const cat of cats) {
+    cat.begin(live(cat, roomState, cat.pose === 'sleep' ? function* (cat: Cat): Plan {
+      yield* sleepIn(cat);
+      cat.needs.sleepy = 0;
+    } : (cat: Cat) => sit(cat, 2)));
+  }
 }
 
 // Puts a cat about where she was in another room: on the same perch if this room has it, or on the floor nearby.
@@ -232,8 +272,9 @@ function step(show: Show, dt: number, presses: Presses) {
 }
 
 // Starts the cats in a room. `before` is the cats and state of the room they're leaving, if any.
-export function makeCats(name: RoomName = 'full', before: Before | null = null) {
-  const home = homeOf(name), roomState = makeRoomState(), cats = makePair(home);
+/** `usual` starts the cats where a trick can be checked, not somewhere different each visit. */
+export function makeCats(name: RoomName = 'full', before: Before | null = null, usual = false) {
+  const home = homeOf(name), roomState = makeRoomState(), cats = makePair(home, usual);
   const show: Show = { home, cats, roomState, matic: makeMatic(cleaningRoute(home), cats, roomState) };
   startDay(cats, roomState);
   if (before) carryAllOver(show, before);
