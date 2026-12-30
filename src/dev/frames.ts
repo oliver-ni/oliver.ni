@@ -13,7 +13,7 @@ import type { NestCell, Rgb } from '../scene/types.ts';
 const LIGHTS = lightsOf('full');
 
 const STEP = 1 / 24;
-const ROOM_MARGIN = 200;
+const ROOM_MARGIN = 600;
 const CATS = [coats.tabby, coats.gray];
 /** Where a recorded drawing was in the room. */
 type Spot = { x: number; y: number; facing: number };

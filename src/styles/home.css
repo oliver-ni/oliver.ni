@@ -18,9 +18,17 @@
   descent-override: 31.32%;
   line-gap-override: 3.79%;
 }
-/* `shown` columns from `from`, as in scene/light.ts. Full and wide include the floor beyond the plant. */
+/* The page has four layouts. Each has its sizes here and its rules further down:
+   - Phone, under 640px: the name, the text, the board, then the room.
+   - Tall: the name above the text, and the board above the TV.
+   - Wide, from 1100px and 3:2: like Tall, but centred, and the board above the desk.
+   - Short, a Wide window up to 680px tall or from 21:10: the name beside the text, the board under the name, and all
+     of it centred.
+   From 1100px, everything fits on one screen. The widths and Wide's shape are also in page/rooms.ts. */
+/* `shown` columns from `from`, as in scene/room/light.ts. Full and wide include the floor beyond the plant. */
 /* One room pixel (--px) is always a whole number of screen pixels (--dot), so every pixel comes out the same size. */
 :root {
+  --font: clamp(16px, 0.5vw + 8.5px, 24px);
   --from: 0;
   --shown: 306;
   --in: 0px;
@@ -45,48 +53,40 @@
     --shown: 194;
   }
 }
-/* On wide windows everything fits on one screen: the room is as tall as the intro leaves space for, and the floor
-   carries on to the right. It's never bigger than --most, set by the text size, so zooming out shrinks both. */
+/* The room is as tall as the intro (--head) leaves space for, and the floor carries on to the right. A room pixel is
+   never bigger than --most, set by the text size, so zooming out shrinks both. */
 @media (min-width: 1100px) {
   :root {
-    --font: clamp(16px, 0.5vw + 8.5px, 24px);
     --head: calc(var(--font) * 26.9);
     --tall: 125;
     --most: calc(var(--font) * 0.3);
-    --fit: clamp(40vw, min((100dvh - var(--head)) / var(--tall), var(--most)) * var(--shown), 100vw);
+    --least: min(40vw, var(--font) * 32);
+    --fit: clamp(var(--least), min((100dvh - var(--head)) / var(--tall), var(--most)) * var(--shown), 100vw);
   }
 }
 @media (min-width: 1100px) and (min-aspect-ratio: 3 / 2) {
+  /* There's as much space left of the TV as right of the plant. The room can grow until its window almost reaches the text. */
   :root {
     --from: -12;
     --shown: 332;
-  }
-}
-/* Short windows have less space above the name. */
-@media (min-width: 1100px) and (max-height: 760px) {
-  :root {
-    --head: calc(var(--font) * 25.9);
-  }
-}
-/* On short, wide windows the name goes beside the text, and the TV lines up with the text. */
-@media (min-width: 1200px) and (min-aspect-ratio: 21 / 10) {
-  :root {
-    --head: calc(var(--font) * 17);
-    --most: calc(var(--font) * 0.27);
-    --in: round(calc(var(--font) * 21.3 - var(--px) * 15), var(--dot));
-  }
-}
-/* In between, the board hangs above the desk instead, so the room can grow until the window almost reaches the text. */
-@media (min-width: 1100px) and (min-aspect-ratio: 3 / 2) and (max-aspect-ratio: 2099 / 1000) {
-  :root {
-    --head: calc(var(--font) * 23.7);
+    --head: calc(var(--font) * 22.7);
     --tall: 116;
     --most: calc(var(--font) * 0.32);
+    --in: max(0px, round(down, calc((100vw - var(--px) * 345) / 2), var(--dot)));
   }
 }
-@media (min-width: 1100px) and (min-aspect-ratio: 3 / 2) and (max-aspect-ratio: 2099 / 1000) and (max-height: 760px) {
+@media (min-width: 1100px) and ((max-height: 680px) or (min-aspect-ratio: 21 / 10)) {
+  /* The TV lines up with the text, and the plant stays inside the window. The name, the text and the room are centred
+     together (--mid): the text ends 67.5em across and the plant 315 room pixels past where the text starts. */
   :root {
-    --head: calc(var(--font) * 22.7);
+    --head: calc(var(--font) * 17);
+    --tall: 125;
+    --most: min(var(--font) * 0.27, (100vw - var(--font) * 21.3) / 317);
+    --tv: round(calc(var(--font) * 21.3 - var(--px) * 15), var(--dot));
+    /* The room never gets so small that its floor stops short of the window's edges; a very short window scrolls. */
+    --least: max(min(40vw, var(--font) * 32), round(up, 100vw / 1150, var(--dot)) * var(--shown));
+    --mid: max(0px, round(down, calc((100vw - var(--font) * 3 - max(var(--font) * 67.5, var(--font) * 21.3 + var(--px) * 315)) / 2), var(--dot)));
+    --in: calc(var(--tv) + var(--mid));
   }
 }
 * {
@@ -412,15 +412,15 @@ header p {
 #moving {
   z-index: 2;
 }
-/* The canvases carry extra floor past the 288 columns: 200 on the left and 600 on the right. */
+/* The canvases carry extra floor past the 288 columns: 600 on each side. */
 /* The room and what moves in it share one box, in whole screen pixels, so lit things exactly cover what's under them.
    */
 #scene canvas {
   position: absolute;
   bottom: 0;
   will-change: transform;
-  left: calc(var(--px) * (var(--from) + 200) * -1);
-  width: calc(var(--px) * 1088);
+  left: calc(var(--px) * (var(--from) + 600) * -1);
+  width: calc(var(--px) * 1488);
   height: calc(var(--px) * 128);
 }
 #monitor {
@@ -481,7 +481,7 @@ header p {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-/* Phones lose the top 8 rows as well. */
+/* Phone. It loses the room's top 8 rows as well. */
 @media (max-width: 639px) {
   /* The floor carries on to the right edge when the room is a few pixels narrower than the screen. */
   #scene {
@@ -517,13 +517,14 @@ header p {
     --w: calc((100cqw - 32px - 20px) / 3 - 0.5px);
   }
 }
+/* Tall, and what Wide shares with it. */
 @media (min-width: 640px) {
   /* The text grows on large screens. */
   header {
     --inset: 3em;
     position: static;
     width: 100%;
-    font-size: clamp(16px, 0.5vw + 8.5px, 24px);
+    font-size: var(--font);
     padding-left: var(--inset);
     margin-bottom: calc(var(--px) * 7 - 52px);
   }
@@ -538,16 +539,17 @@ header p {
   .board #aside {
     position: absolute;
     bottom: calc(var(--px) * 94);
-    left: calc(var(--in) + var(--px) * 42);
+    left: calc(var(--px) * 42);
   }
   .board #buttons {
     margin: 0;
-    width: calc(var(--px) * 61.2);
-    gap: calc(var(--px) * 2.4) calc(var(--px) * 1.4);
-    padding: calc(var(--px) * 4.2) calc(var(--px) * 3.5) calc(var(--px) * 3.5);
+    width: calc(var(--unit) * 61.2);
+    gap: calc(var(--unit) * 2.4) calc(var(--unit) * 1.4);
+    padding: calc(var(--unit) * 4.2) calc(var(--unit) * 3.5) calc(var(--unit) * 3.5);
   }
   .board #buttons {
-    --w: calc(var(--px) * 17);
+    --unit: var(--px);
+    --w: calc(var(--unit) * 17);
   }
   #scroll {
     overflow: clip visible;
@@ -561,52 +563,22 @@ header p {
     white-space: nowrap;
   }
 }
-@media (min-width: 1100px) and (max-height: 760px) {
-  header {
-    padding-top: 2em;
-  }
-}
-@media (min-width: 1200px) and (min-aspect-ratio: 21 / 10) {
-  header {
-    display: grid;
-    grid-template-columns: 15.3em 1fr;
-    column-gap: 3em;
-    align-items: start;
-    padding-top: 2em;
-  }
-  h1 {
-    grid-row: 1 / 4;
-  }
-  header p {
-    grid-column: 2;
-  }
-  /* Starts at the top of its capitals, level with the name. */
-  h1 + p {
-    margin-top: 0;
-    text-box: trim-start cap alphabetic;
-  }
-}
 /* The top of the board hangs 2.25em below the intro. */
 @media (min-width: 1100px) {
   header {
     margin-bottom: calc(2.25em - var(--px) * 3 - 60px);
   }
 }
-/* Above the desk, the board clears the plant's leaves and stays to the right of the text. */
-@media (min-width: 1100px) and (min-aspect-ratio: 3 / 2) and (max-aspect-ratio: 2099 / 1000) {
+/* Wide, and what Short shares with it. */
+@media (min-width: 1100px) and (min-aspect-ratio: 3 / 2) {
   header {
+    padding-top: 2em;
+    padding-left: calc(var(--in) + var(--inset));
     margin-bottom: calc(-2.75em - var(--px) * 12 - 60px);
   }
-}
-@media (min-width: 1200px) and (min-aspect-ratio: 21 / 10) {
-  header {
-    margin-bottom: calc(1.25em - var(--px) * 3 - 60px);
-  }
-}
-@media (min-width: 1100px) and (min-aspect-ratio: 3 / 2) {
   .board #aside {
     bottom: calc(var(--px) * 108);
-    left: max(var(--px) * 243, var(--font) * 50.5);
+    left: min(var(--in) + max(var(--px) * 243, var(--font) * 50.5), 100vw - var(--px) * 61.2 - var(--font));
   }
   /* The room is see-through where there's wall, so the board can hang behind the plant and still be clicked. */
   #scroll {
@@ -625,9 +597,34 @@ header p {
     pointer-events: auto;
   }
 }
-@media (min-width: 1200px) and (min-aspect-ratio: 21 / 10) {
+/* Short. */
+@media (min-width: 1100px) and ((max-height: 680px) or (min-aspect-ratio: 21 / 10)) {
+  header {
+    display: grid;
+    grid-template-columns: 15.3em 1fr;
+    column-gap: 3em;
+    align-items: start;
+    padding-left: calc(var(--inset) + var(--mid));
+    margin-bottom: calc(1.25em - var(--px) * 3 - 60px);
+  }
+  h1 {
+    grid-row: 1 / 4;
+  }
+  header p {
+    grid-column: 2;
+  }
+  /* Starts at the top of its capitals, level with the name. */
+  h1 + p {
+    margin-top: 0;
+    text-box: trim-start cap alphabetic;
+  }
+  /* The board hangs near the floor, under the name, and fills the space between the name's left edge and the TV. */
   .board #aside {
-    left: calc(var(--in) + var(--px) * 243);
+    bottom: calc(var(--px) * 57);
+    left: calc(var(--font) * 3 + var(--mid));
+  }
+  .board #buttons {
+    --unit: calc((var(--tv) - var(--font) * 3) / 61.2);
   }
 }
 /* Stops and starts the room. Drawn in room pixels, in the corner of the floor. */

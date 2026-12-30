@@ -13,7 +13,7 @@ export function nearOf(name: RoomName) {
   return unpacked[name] ??= unpack(packed[name]);
 }
 function unpack(runs: number[]) {
-  const rows = new Uint8Array(1088 * 128);
+  const rows = new Uint8Array(1488 * 128);
   for (let i = 0, at = 0; i < runs.length; at += runs[i], i += 2) rows.fill(runs[i + 1], at, at + runs[i]);
   return rows;
 }
