@@ -3,8 +3,8 @@ import { relight, times } from '../src/scene/room/light.ts';
 import { type PathOrFileDescriptor, writeFileSync } from 'node:fs';
 import { encodePng } from './png.ts';
 
-// The room is 288 wide. The floor runs on past both ends, mostly to the right, for windows wider than the scene.
-const edge = 200, width = 1088;
+// The room is 288 wide. The floor runs on past both ends, for windows wider than the scene.
+const edge = 600, width = 1488;
 // The room is drawn on rows 0 to 127. Tall things reach up into the rows above it.
 const above = 0;
 const height = 128 + above;

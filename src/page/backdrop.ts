@@ -6,8 +6,8 @@ import type { Lighting, RoomName } from './rooms.ts';
 
 // The TV has a different chart on each visit. `?chart=` picks one, for checking it.
 const CHARTS = 6;
-const TV = { width: 62, height: 34, left: 216, top: 41, shift: { small: 14, wide: -12 } as Partial<Record<RoomName, number>> };
-const ROOM = { width: 1088, height: 128 };
+const TV = { width: 62, height: 34, left: 616, top: 41, shift: { small: 14, wide: -12 } as Partial<Record<RoomName, number>> };
+const ROOM = { width: 1488, height: 128 };
 
 /** Never the chart shown last time. Private windows have no storage, so they get any. */
 function nextChart() {

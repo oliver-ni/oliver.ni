@@ -88,7 +88,7 @@ const views: Record<RoomName, (cells: Dab[]) => Dab[]> = {
 type Sky = Parameters<typeof pane>[0];
 
 export function startWindow(scene: Element, roomNow: () => RoomName) {
-  const canvas = Object.assign(document.createElement('canvas'), { width: 1088, height: 128, className: 'pane' });
+  const canvas = Object.assign(document.createElement('canvas'), { width: 1488, height: 128, className: 'pane' });
   scene.append(canvas);
   return {
     relight(from: Sky, to: Sky, mix: number) {
@@ -97,7 +97,7 @@ export function startWindow(scene: Element, roomNow: () => RoomName) {
       const dusk = (from === 'night') !== (to === 'night') ? 4 * mix * (1 - mix) * 0.3 : 0;
       paint(canvas, now.map(([x, y, rgb], i): Dab => {
         const mixed = blend(rgb, next[i][2], mix), bright = (mixed[0] + mixed[1] + mixed[2]) / 3;
-        return [x + 200, y, blend(mixed, [bright * 0.95, bright * 0.95, bright * 1.2].map((v) => Math.min(255, v)), dusk)];
+        return [x + 600, y, blend(mixed, [bright * 0.95, bright * 0.95, bright * 1.2].map((v) => Math.min(255, v)), dusk)];
       }));
     },
   };

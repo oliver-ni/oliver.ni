@@ -7,9 +7,9 @@ import sharp from 'sharp';
 const ROOMS = ['full', 'wide', 'cosy', 'snug', 'small'];
 const LIGHTINGS = ['morning', 'day', 'sunset', 'night', 'dark'];
 // The rooms are packed at one pixel per pixel, like the canvas over them, so the browser scales both the same way.
-const ROOM = { width: 1088, height: 128 };
+const ROOM = { width: 1488, height: 128 };
 /** Where the TV's screen is in the full room. */
-const TV = { left: 216, top: 41, width: 62, height: 34 };
+const TV = { left: 616, top: 41, width: 62, height: 34 };
 const LOSSLESS = { lossless: true, effort: 6 };
 
 const room = (path: string) => sharp(path).resize({ ...ROOM, fit: 'fill', kernel: 'nearest' });
