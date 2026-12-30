@@ -322,17 +322,13 @@ bbb
 ....bb`],
 ];
 
-// Left legs are the shadowed pair. This is both the drawing order in
-// time and the source for the public contact data, including wraparound.
+// Left legs are the shadowed pair. This is the drawing order in time, including wraparound.
 const gait = hind.map((leftHind, i) => ({
   leftHind,
   leftFore: fore[(i + 9) % 12],
   rightHind: hind[(i + 6) % 12],
   rightFore: fore[(i + 3) % 12],
 }));
-
-// Toe centres in scene pixels relative to CENTRE, before facing is applied.
-export const paws = contacts(gait);
 
 // For the two faster-changing silhouettes each limb is drawn in scanlines.
 // Toe x and height come first, then the centre of each row from the
@@ -372,14 +368,6 @@ const creep = creepHind.map((leftHind, i) => ({
   leftHind, leftFore: creepFore[(i+6)%8],
   rightHind: creepHind[(i+4)%8], rightFore: creepFore[(i+2)%8],
 }));
-
-function contacts(steps: any[]) {
-  return steps.map((step): { [s: string]: unknown; }|ArrayLike<unknown> => Object.fromEntries(
-    Object.entries(step).map(([leg, [x, height]]) => [leg, { x, planted: height === 1 }])
-  ));
-}
-export const runPaws = contacts(gallop);
-export const stalkPaws = contacts(creep);
 
 function limb([x, height, ...rows]: [number,number,...number[]], fore: boolean, far: boolean, gray: any) {
   const coat = far ? 'u' : 'b';

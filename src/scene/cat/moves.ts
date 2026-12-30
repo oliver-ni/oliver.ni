@@ -164,7 +164,7 @@ export const sideOf = (facing: number) => facing > 0 ? 0 : 4;
 
 export const turnBy = (from: number, to: number) => (to - from + 12) % 8 - 4;
 
-export function heading(dx: number, dy: number, last: number|null) {
+function heading(dx: number, dy: number, last: number|null) {
   const angle = Math.atan2(dy * FLOOR_SCALE, dx) * 4 / Math.PI;
   if (last != null && Math.abs(turnBy(last, angle)) < 0.5 + 5 / 45) return last;
   return (Math.round(angle) + 8) % 8;
@@ -201,13 +201,13 @@ export function* turnTo(cat: Cat, from: number, to: number, fast: boolean): Plan
   }
 }
 
-export const walking = (pose: PoseName) => pose === 'stalk' || pose.startsWith('walk') || pose.startsWith('run');
+const walking = (pose: PoseName) => pose === 'stalk' || pose.startsWith('walk') || pose.startsWith('run');
 
 export const upright = (pose: PoseName) => pose === 'stand' || walking(pose);
 
 // Aim past a cat crossing our path. Steer towards a point just short
 // of her, then recover the original line once the two have passed.
-export function course(cat: Cat, gx: number, gy: number, precise: boolean) {
+function course(cat: Cat, gx: number, gy: number, precise: boolean) {
   const { other, scene: { floor, detour } } = cat;
   const dx = gx - cat.x;
   const ahead = other ? (other.x - cat.x) * Math.sign(dx) : 0;
@@ -613,7 +613,7 @@ export function descent(places: Spots, from: SpotName | null) {
 }
 
 // The perches to jump through to get from one place to another, where null is the floor.
-export function route(places: Spots, from: SpotName | null, to: SpotName | null) {
+function route(places: Spots, from: SpotName | null, to: SpotName | null) {
   const [down, up] = [descent(places, from), descent(places, to)];
   const shared = down.find((name) => up.includes(name));
   const falling: (SpotName | null)[] = shared ? down.slice(1, down.indexOf(shared) + 1) : [...down.slice(1), ...(down.length ? [null] : [])];
