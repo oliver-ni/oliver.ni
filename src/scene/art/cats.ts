@@ -3438,7 +3438,7 @@ function colourEyes(cells: WeakKey) {
 }
 const withEyes = (drawn: Poses): Poses => Object.fromEntries(Object.entries(drawn).map(([pose, frames]) => [pose, frames.map(colourEyes)]));
 
-export const poses: Poses = makePoses(false);
+const poses: Poses = makePoses(false);
 const heapPoses = makePoses(true);
 // Heap's drawings with her eyes wide open. Stack's stay dark, as colour gets lost in her fur.
 const wideHeapPoses = withEyes(heapPoses);

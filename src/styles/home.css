@@ -31,7 +31,10 @@
   --font: clamp(16px, 0.5vw + 8.5px, 24px);
   --from: 0;
   --shown: 306;
-  --in: 0px;
+  /* The room sits in the middle of the window. --room is how many columns are centred: all that are shown, or on large
+     screens, where the floor carries on, enough to leave as much space left of the TV as right of the plant. */
+  --room: var(--shown);
+  --in: max(0px, round(down, calc((100vw - var(--px) * var(--room)) / 2), var(--dot)));
   --fit: 100vw;
   --dot: calc(1px / var(--density, 1));
   --px: round(down, calc(var(--fit) / var(--shown)), var(--dot));
@@ -57,6 +60,7 @@
    never bigger than --most, set by the text size, so zooming out shrinks both. */
 @media (min-width: 1100px) {
   :root {
+    --room: 307;
     --head: calc(var(--font) * 26.9);
     --tall: 125;
     --most: calc(var(--font) * 0.3);
@@ -69,10 +73,10 @@
   :root {
     --from: -12;
     --shown: 332;
+    --room: 345;
     --head: calc(var(--font) * 22.7);
     --tall: 116;
     --most: calc(var(--font) * 0.32);
-    --in: max(0px, round(down, calc((100vw - var(--px) * 345) / 2), var(--dot)));
   }
 }
 @media (min-width: 1100px) and ((max-height: 680px) or (min-aspect-ratio: 21 / 10)) {
@@ -487,7 +491,7 @@ header p {
   #scene {
     aspect-ratio: 194 / 120;
     overflow: visible;
-    clip-path: inset(0 -100vw 0 0);
+    clip-path: inset(0 -100vw);
   }
   #scroll {
     padding-top: 82px;
@@ -525,7 +529,7 @@ header p {
     position: static;
     width: 100%;
     font-size: var(--font);
-    padding-left: var(--inset);
+    padding-left: calc(var(--in) + var(--inset));
     margin-bottom: calc(var(--px) * 7 - 52px);
   }
   header p {
@@ -539,7 +543,7 @@ header p {
   .board #aside {
     position: absolute;
     bottom: calc(var(--px) * 94);
-    left: calc(var(--px) * 42);
+    left: calc(var(--in) + var(--px) * 42);
   }
   .board #buttons {
     margin: 0;
@@ -573,7 +577,6 @@ header p {
 @media (min-width: 1100px) and (min-aspect-ratio: 3 / 2) {
   header {
     padding-top: 2em;
-    padding-left: calc(var(--in) + var(--inset));
     margin-bottom: calc(-2.75em - var(--px) * 12 - 60px);
   }
   .board #aside {
