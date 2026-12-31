@@ -63,8 +63,8 @@ export const ROOMS: Record<RoomName, Room> = {
   // In both rooms, leave two columns past the outermost monstera leaf.
   wide: { shown: [-12, 332], extras: true, desk: true, printer: true, tvIn: -12, deskIn: 12, plantIn: 14 },
   full: { shown: [0, 306], extras: true, desk: true, printer: true, tvIn: 0, deskIn: 0, plantIn: 0 },
-  cosy: { shown: [0, 250], desk: true, printer: true, tvIn: 0, deskIn: -22 },
-  snug: { shown: [0, 210], printer: true, tvIn: 0, deskIn: 0 },
+  cosy: { shown: [5, 250], desk: true, printer: true, tvIn: 0, deskIn: -22 },
+  snug: { shown: [3, 210], printer: true, tvIn: 0, deskIn: 0 },
   // The TV sits further in.
   small: { shown: [14, 194], tvIn: 14, deskIn: 0 },
 };
