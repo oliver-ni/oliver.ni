@@ -419,6 +419,10 @@ header p {
 #moving {
   z-index: 2;
 }
+/* Only the phone's room has it. */
+#under {
+  display: none;
+}
 /* The canvases carry extra floor past the 288 columns: 600 on each side. */
 /* The room and what moves in it share one box, in whole screen pixels, so lit things exactly cover what's under them.
    */
@@ -488,11 +492,12 @@ header p {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-/* A little wider than the clock, so the hands are easy to grab. */
+/* A little wider than the clock, so the hands are easy to grab. Placed from the bottom like the canvases, which are
+   128 rows tall however many the room shows. */
 #clock {
   position: absolute;
   z-index: 3;
-  top: calc(var(--px) * (var(--clock-y, 0) - 3));
+  bottom: calc(var(--px) * (108 - var(--clock-y, 0)));
   left: calc(var(--px) * (var(--clock-x, 0) - 3 - var(--from)));
   width: calc(var(--px) * 23);
   aspect-ratio: 1;
@@ -508,9 +513,29 @@ header p {
 @media (max-width: 639px) {
   /* The floor carries on to the right edge when the room is a few pixels narrower than the screen. */
   #scene {
+    display: flex;
+    flex-direction: column;
     aspect-ratio: 194 / 120;
     overflow: visible;
     clip-path: inset(0 -100vw);
+  }
+  /* Safari fills the strip behind its address bar with one flat color: the page's, unless a sticky box with a
+     background color is at the bottom of the screen, on top, and at least nine tenths as wide. This one lies over the
+     room's last 40 rows, which are floor, in the floor's color, and paints nothing: padding takes its whole height and
+     the color is kept to the content box. */
+  #under {
+    display: block;
+    position: sticky;
+    z-index: 3;
+    box-sizing: border-box;
+    flex: none;
+    align-self: center;
+    width: 100vw;
+    margin-top: auto;
+    height: calc(var(--px) * 40);
+    padding-top: calc(var(--px) * 40);
+    background: var(--floor, #dfbf99) content-box;
+    pointer-events: none;
   }
   #scroll {
     padding-top: 82px;

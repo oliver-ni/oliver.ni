@@ -68,7 +68,7 @@ export const ROOMS: Record<RoomName, Room> = {
   cosy: { shown: [5, 250], desk: true, printer: true, tvIn: 0, deskIn: -22, clock: [16, 10] },
   snug: { shown: [3, 210], printer: true, tvIn: 0, deskIn: 0, clock: [16, 10] },
   // The TV sits further in.
-  small: { shown: [14, 194], tvIn: 14, deskIn: 0 },
+  small: { shown: [14, 194], tvIn: 14, deskIn: 0, clock: [52, 14] },
 };
 // The TV and its table are centred on the dance pad, and the printer makes room for them.
 export const TV_X = 5, PRINTER_X = 8;
