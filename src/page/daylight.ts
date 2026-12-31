@@ -14,7 +14,7 @@ const page: Record<TimeOfDay, Rgb> = {
   morning: [255, 246, 238], day: [255, 250, 241], sunset: [249, 238, 227], night: [20, 22, 36],
 };
 const glowing: Record<TimeOfDay, Rgb> = { ...page, sunset: [250, 214, 186] };
-// The floorboards along the room's bottom edge, for what shows under the page.
+// The floorboards along the room's bottom edge, for the strip behind a phone browser's bar.
 const floor: Record<TimeOfDay, Rgb> = {
   morning: [230, 187, 153], day: [223, 191, 153], sunset: [229, 145, 118], night: [94, 61, 56],
 };

@@ -99,10 +99,8 @@
 * {
   box-sizing: border-box;
 }
-/* Past the end of the page, and behind a phone browser's bar, the floor carries on. */
 html {
   overflow-x: clip;
-  background: var(--floor, #dfbf99);
 }
 body {
   position: relative;
@@ -424,6 +422,9 @@ header p {
 /* The canvases carry extra floor past the 288 columns: 600 on each side. */
 /* The room and what moves in it share one box, in whole screen pixels, so lit things exactly cover what's under them.
    */
+#under {
+  display: none;
+}
 #scene canvas {
   position: absolute;
   bottom: 0;
@@ -510,9 +511,29 @@ header p {
 @media (max-width: 639px) {
   /* The floor carries on to the right edge when the room is a few pixels narrower than the screen. */
   #scene {
+    display: flex;
+    flex-direction: column;
     aspect-ratio: 194 / 120;
     overflow: visible;
     clip-path: inset(0 -100vw);
+  }
+  /* Safari fills the strip behind its address bar with one flat color: the page's, unless a sticky box with a
+     background color is at the bottom of the screen, on top, and at least nine tenths as wide. This one lies over the
+     room's last 40 rows, which are floor, in the floor's color, and paints nothing: padding takes its whole height and
+     the color is kept to the content box. */
+  #under {
+    display: block;
+    position: sticky;
+    z-index: 3;
+    box-sizing: border-box;
+    flex: none;
+    align-self: center;
+    width: 100vw;
+    margin-top: auto;
+    height: calc(var(--px) * 40);
+    padding-top: calc(var(--px) * 40);
+    background: var(--floor, #dfbf99) content-box;
+    pointer-events: none;
   }
   #scroll {
     padding-top: 82px;
