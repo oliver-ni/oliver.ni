@@ -492,11 +492,12 @@ header p {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-/* A little wider than the clock, so the hands are easy to grab. */
+/* A little wider than the clock, so the hands are easy to grab. Placed from the bottom like the canvases, which are
+   128 rows tall however many the room shows. */
 #clock {
   position: absolute;
   z-index: 3;
-  top: calc(var(--px) * (var(--clock-y, 0) - 3));
+  bottom: calc(var(--px) * (108 - var(--clock-y, 0)));
   left: calc(var(--px) * (var(--clock-x, 0) - 3 - var(--from)));
   width: calc(var(--px) * 23);
   aspect-ratio: 1;
