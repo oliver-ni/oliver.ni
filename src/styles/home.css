@@ -26,7 +26,7 @@
      of it centred.
    From 1100px, everything fits on one screen. The widths and Wide's shape are also in page/rooms.ts. */
 /* `shown` columns from `from`, as in scene/room/light.ts. Full and wide include the floor beyond the plant. */
-/* One room pixel (--px) is always a whole number of screen pixels (--dot), so every pixel comes out the same size. */
+/* Off phones, one room pixel (--px) is always a whole number of screen pixels (--dot), so every pixel comes out the same size. */
 :root {
   --font: clamp(16px, 0.5vw + 8.5px, 24px);
   --from: 0;
@@ -57,6 +57,8 @@
   :root {
     --from: 16;
     --shown: 194;
+    /* The room fills a phone's width. */
+    --px: calc(100vw / var(--shown));
   }
 }
 /* The room is as tall as the intro (--head) leaves space for, and the floor carries on to the right. A room pixel is
