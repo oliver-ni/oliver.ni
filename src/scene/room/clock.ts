@@ -58,6 +58,7 @@ const strokes = [
 /** `picked` is the hand under the pointer, if there is one; the other is drawn faint. */
 export function clockCells(hour: number, picked?: 'hour' | 'minute'): Dab[] {
   const pixels = face.map(row => [...row]);
+  hour = ((hour % 24) + 24) % 24;
   function hand(minute: number, ink: string, length: number) {
     const quarter = Math.floor(minute / 15) % 4;
     const step = minute % 15;
