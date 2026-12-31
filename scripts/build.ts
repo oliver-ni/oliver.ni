@@ -492,13 +492,10 @@ bicBB.a
 .bBBaa
 .aaaV`);
 
-// A slim brass boat and the dark stick rising out of it.
-strokes('d', [96,140,146]);
-stamp(138,94,`
-.eeeEEEek
-..EwDDDD`);
-strokes('k', [94,140], [93,141], [92,142], [91,142], [90,143], [89,144]);
-dot(144,88,'N');
+// A small brass holder and a thin stick standing in it, ember at the tip.
+strokes('d', [95,144,146]);
+stamp(144,94,`eEk`);
+rect(145,88,1,6,'k');
 dot(145,87,'R');
 }));
 
