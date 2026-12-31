@@ -55,7 +55,7 @@
 }
 @media (max-width: 639px) {
   :root {
-    --from: 14;
+    --from: 16;
     --shown: 194;
   }
 }
