@@ -1,6 +1,7 @@
 // Packs the rooms and the upscaled 88x31s as lossless WebP in public/. Skips the ones that haven't changed.
 // Run from the top of the repository, after scripts/build.ts.
-import { existsSync, globSync, mkdirSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, globSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, parse } from 'node:path';
 import sharp from 'sharp';
 
@@ -40,3 +41,8 @@ const screens = charts.flatMap((chart, column) => LIGHTINGS.map(async (lighting,
 })));
 await sharp({ create: { width: TV.width * charts.length, height: TV.height * LIGHTINGS.length, channels: 3, background: 'black' } })
   .composite(await Promise.all(screens)).removeAlpha().webp(LOSSLESS).toFile('public/home/tv.webp');
+
+// The pictures keep their names, so their addresses carry a hash of them all: a browser that has an old one asks again.
+const hash = createHash('sha256');
+for (const path of [...globSync('public/home/rooms/*/*.webp').sort(), 'public/home/tv.webp']) hash.update(path).update(readFileSync(path));
+writeFileSync('src/page/packed.ts', `// Written by scripts/webp.ts.\n/** Changes whenever a picture of the room does. */\nexport const PACKED = '${hash.digest('hex').slice(0, 8)}';\n`);

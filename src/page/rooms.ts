@@ -1,6 +1,7 @@
 // Which room a window gets, and where its pictures are.
 import type { RoomName } from '../scene/room/light.ts';
 import type { Phase, TimeOfDay } from './daylight.ts';
+import { PACKED } from './packed.ts';
 
 export type { RoomName };
 /** A picture of the room: the four times of day, and with the lamp off at night. */
@@ -17,9 +18,9 @@ const ROOM_AT: [RoomName, string][] = [
 export const roomSizes = ROOM_AT.map(([name, media]) => [name, matchMedia(media)] as const);
 export const roomNow = (): RoomName => roomSizes.find(([, { matches }]) => matches)?.[0] ?? 'full';
 
-export const roomUrl = (room: RoomName, lighting: Lighting) => `/home/rooms/${room}/${lighting}.webp`;
+export const roomUrl = (room: RoomName, lighting: Lighting) => `/home/rooms/${room}/${lighting}.webp?${PACKED}`;
 /** A sheet of the TV's screens: a column for each chart and a row for each lighting. */
-export const TV_URL = '/home/tv.webp';
+export const TV_URL = `/home/tv.webp?${PACKED}`;
 
 /** The one or two pictures a time of day shows. */
 export const shownAt = ({ from, to, mix }: Phase): TimeOfDay[] => [from, ...(mix > 0 ? [to] : [])];
