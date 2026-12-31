@@ -1,5 +1,6 @@
 ---
 // The apartment. src/page/home.ts draws the cats and everything that moves.
+import { PACKED } from '../page/packed.ts';
 ---
 <div id="scroll">
   <div id="scene" role="group" aria-label="Pixel art of my apartment">
@@ -19,5 +20,5 @@
     <path class="arrow" d="M1 0h1v7h-1zM2 1h1v5h-1zM3 1h1v5h-1zM4 2h1v3h-1zM5 3h1v1h-1z" />
   </svg>
 </button>
-<noscript><style>#scene, #aside { opacity: 1; animation: none; } #scene { background: url(/home/rooms/full/day.webp) calc(100% * 600 / (1488 - 306)) 100% / calc(100% * 1488 / 306) no-repeat; }</style></noscript>
+<noscript><style set:html={`#scene, #aside { opacity: 1; animation: none; } #scene { background: url(/home/rooms/full/day.webp?${PACKED}) calc(100% * 600 / (1488 - 306)) 100% / calc(100% * 1488 / 306) no-repeat; }`}></style></noscript>
 <script src="../page/home.ts"></script>
