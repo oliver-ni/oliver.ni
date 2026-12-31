@@ -544,6 +544,20 @@ header p {
     padding-top: calc(var(--px) * 12);
     background: var(--floor, #dfbf99) content-box;
   }
+
+  /* Safari keeps the last such box's color after the box has left, for as long as the box is visible. So this one is
+     only visible while the floor is on screen. */
+  @supports (animation-timeline: view()) {
+    #under {
+      view-timeline: --under;
+    }
+
+    #under div {
+      visibility: hidden;
+      animation: under linear;
+      animation-timeline: --under;
+    }
+  }
   #scroll {
     padding-top: 82px;
     overflow: clip;
@@ -723,4 +737,11 @@ body:has(#scene:hover) #pause, #pause[aria-pressed='true'] {
 }
 #pause[aria-pressed='true'] .bars, #pause[aria-pressed='false'] .arrow {
   display: none;
+}
+
+@keyframes under {
+  from,
+  to {
+    visibility: visible;
+  }
 }
