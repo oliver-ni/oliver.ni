@@ -419,12 +419,13 @@ header p {
 #moving {
   z-index: 2;
 }
-/* The canvases carry extra floor past the 288 columns: 600 on each side. */
-/* The room and what moves in it share one box, in whole screen pixels, so lit things exactly cover what's under them.
-   */
+/* Only the phone's room has it. */
 #under {
   display: none;
 }
+/* The canvases carry extra floor past the 288 columns: 600 on each side. */
+/* The room and what moves in it share one box, in whole screen pixels, so lit things exactly cover what's under them.
+   */
 #scene canvas {
   position: absolute;
   bottom: 0;
