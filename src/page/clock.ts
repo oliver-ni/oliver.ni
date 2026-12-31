@@ -48,24 +48,37 @@ export function startClock(clock: HTMLElement, shown: () => number, real: () => 
     const box = clock.getBoundingClientRect();
     return Math.atan2(clientX - (box.left + box.right) / 2, (box.top + box.bottom) / 2 - clientY);
   };
-  // The hand that's nearer is the one picked up: an hour for each turn of the minute hand, twelve for the hour hand.
+  // The hand that's nearer is the one picked up, and the picture fades the other one.
+  const nearer = (angle: number) => {
+    const hour = shown();
+    const toMinute = Math.abs(around((hour % 1) * TURN, angle, TURN)), toHour = Math.abs(around((hour / 12) * TURN, angle, TURN));
+    return toMinute < toHour ? 'minute' : 'hour';
+  };
+  // An hour for each turn of the minute hand, twelve for the hour hand.
   let last = 0, hoursPerTurn = 12;
   clock.addEventListener('pointerdown', (event) => {
     hold();
     clock.setPointerCapture(event.pointerId);
     last = angleTo(event);
-    const hour = shown();
-    const toMinute = Math.abs(around((hour % 1) * TURN, last, TURN)), toHour = Math.abs(around((hour / 12) * TURN, last, TURN));
-    hoursPerTurn = toMinute < toHour ? 1 : 12;
+    hoursPerTurn = (clock.dataset.hand = nearer(last)) === 'minute' ? 1 : 12;
     event.preventDefault();
   });
   clock.addEventListener('pointermove', (event) => {
-    if (!clock.hasPointerCapture(event.pointerId)) return;
     const angle = angleTo(event);
+    if (!clock.hasPointerCapture(event.pointerId)) {
+      clock.dataset.hand = nearer(angle);
+      return;
+    }
     move(shown() + (around(last, angle, TURN) / TURN) * hoursPerTurn);
     last = angle;
   });
   for (const type of ['pointerup', 'pointercancel']) clock.addEventListener(type, letGo);
+  for (const type of ['pointerup', 'pointercancel', 'pointerleave']) {
+    clock.addEventListener(type, (event) => {
+      // A mouse that's still over the clock keeps its hand picked out.
+      if (type !== 'pointerup' || (event as PointerEvent).pointerType !== 'mouse') delete clock.dataset.hand;
+    });
+  }
 
   const KEYS: Record<string, number> = { ArrowRight: 0.25, ArrowUp: 0.25, ArrowLeft: -0.25, ArrowDown: -0.25, PageUp: 1, PageDown: -1 };
   clock.addEventListener('keydown', (event) => {

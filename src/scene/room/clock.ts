@@ -11,10 +11,12 @@ const inks: Record<string, Rgb> = {
   h: [224,146,82],
   l: [255,203,137], // sun on the bevel
   d: [224,189,144],
-  c: [255,246,216], // enamel
+  c: [255,250,241], // enamel
   i: [53,43,49],
   b: [255,181,73],  // brass pin
   v: [228,57,20],
+  I: [190,183,180], // a hand that isn't the one being picked up
+  V: [248,188,170],
 };
 
 const face = [
@@ -53,7 +55,8 @@ const strokes = [
   [1,2,3,4],
 ];
 
-export function clockCells(hour: number): Dab[] {
+/** `picked` is the hand under the pointer, if there is one; the other is drawn faint. */
+export function clockCells(hour: number, picked?: 'hour' | 'minute'): Dab[] {
   const pixels = face.map(row => [...row]);
   function hand(minute: number, ink: string, length: number) {
     const quarter = Math.floor(minute / 15) % 4;
@@ -64,11 +67,11 @@ export function clockCells(hour: number): Dab[] {
       for (let j = 0; j < quarter; j++) [x, y] = [-y, x];
       // When the hands coincide, keep the inner two pixels dark and the tip red.
       const row = pixels[CENTRE + y];
-      if (i >= 2 || row[CENTRE + x] !== 'i') row[CENTRE + x] = ink;
+      if (i >= 2 || !'iI'.includes(row[CENTRE + x]) || picked === 'minute') row[CENTRE + x] = ink;
     }
   }
-  hand(hour * 5, 'i', 3);
-  hand(hour * 60, 'v', 5);
+  hand(hour * 5, picked === 'minute' ? 'I' : 'i', 3);
+  hand(hour * 60, picked === 'hour' ? 'V' : 'v', 5);
 
   const cells: Dab[] = [];
   for (const [y, row] of pixels.entries()) {
