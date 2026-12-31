@@ -26,7 +26,7 @@
      of it centred.
    From 1100px, everything fits on one screen. The widths and Wide's shape are also in page/rooms.ts. */
 /* `shown` columns from `from`, as in scene/room/light.ts. Full and wide include the floor beyond the plant. */
-/* Off phones, one room pixel (--px) is always a whole number of screen pixels (--dot), so every pixel comes out the same size. */
+/* One room pixel (--px) is always a whole number of screen pixels (--dot), so every pixel comes out the same size. */
 :root {
   --font: clamp(16px, 0.5vw + 8.5px, 24px);
   --from: 0;
@@ -54,14 +54,9 @@
   }
 }
 @media (max-width: 639px) {
-  /* On phones the room fills the width, so its pixels aren't whole screen pixels. */
   :root {
     --from: 14;
     --shown: 194;
-    --px: calc(100vw / var(--shown));
-    /* The name starts where the text does (--edge) and is as big as fits before the lamp, 64 room pixels in. */
-    --edge: clamp(1.5rem, 5vw, 4.5rem);
-    --name: min(3.8rem, calc((var(--px) * 64 - var(--edge)) / 2.2));
   }
 }
 /* The room is as tall as the intro (--head) leaves space for, and the floor carries on to the right. A room pixel is
@@ -113,8 +108,7 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  /* The lamp's glow on the wall, measured up from the floor. */
-  --wall: linear-gradient(in oklab,
+  background: linear-gradient(in oklab,
     color-mix(in oklab, var(--glow, #fffaf1) 0%, var(--page, #fffaf1)) calc(100% - var(--px) * 126.7),
     color-mix(in oklab, var(--glow, #fffaf1) 4%, var(--page, #fffaf1)) calc(100% - var(--px) * 116.9),
     color-mix(in oklab, var(--glow, #fffaf1) 16%, var(--page, #fffaf1)) calc(100% - var(--px) * 107.1),
@@ -123,8 +117,8 @@ body {
     color-mix(in oklab, var(--glow, #fffaf1) 68%, var(--page, #fffaf1)) calc(100% - var(--px) * 78.0),
     color-mix(in oklab, var(--glow, #fffaf1) 84%, var(--page, #fffaf1)) calc(100% - var(--px) * 68.3),
     color-mix(in oklab, var(--glow, #fffaf1) 96%, var(--page, #fffaf1)) calc(100% - var(--px) * 58.8),
-    color-mix(in oklab, var(--glow, #fffaf1) 100%, var(--page, #fffaf1)) calc(100% - var(--px) * 49.0));
-  background: var(--wall) var(--page, #fffaf1);
+    color-mix(in oklab, var(--glow, #fffaf1) 100%, var(--page, #fffaf1)) calc(100% - var(--px) * 49.0)) var(--page,
+    #fffaf1);
   color: var(--text, #364153);
   font: 16px/1.6 'Absans', 'Absans Fallback', sans-serif;
 }
@@ -512,38 +506,27 @@ header p {
 }
 /* Phone. It loses the room's top 8 rows as well. */
 @media (max-width: 639px) {
+  /* The floor carries on to the right edge when the room is a few pixels narrower than the screen. */
   #scene {
     aspect-ratio: 194 / 120;
-  }
-  /* The room comes first, with the name on its wall above the TV, and the wall's glow moves from the page to the room. */
-  body {
-    background: var(--page, #fffaf1);
+    overflow: visible;
+    clip-path: inset(0 -100vw);
   }
   #scroll {
-    order: -1;
-    margin-top: 0;
-    padding-top: calc(1.5rem + var(--name) * 0.55);
+    padding-top: 82px;
     overflow: clip;
-    background: var(--wall);
   }
   header {
-    display: contents;
+    position: static;
+    z-index: auto;
   }
-  header > :not(h1) {
-    margin-left: var(--edge);
-    margin-right: 1.5em;
-  }
-  h1 {
-    position: absolute;
+  header > * {
+    position: relative;
     z-index: 1;
-    top: 1.5rem;
-    left: var(--edge);
-    font-size: var(--name);
   }
-  /* The board ends the page, as wide as the text. */
+  /* The board sits between the intro and the room, as wide as the text. */
   .board #aside {
     margin-top: 1.75em;
-    margin-bottom: var(--edge);
     container-type: inline-size;
   }
   .board #buttons {
