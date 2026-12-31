@@ -31,8 +31,9 @@
   --font: clamp(16px, 0.5vw + 8.5px, 24px);
   --from: 0;
   --shown: 306;
-  /* The room sits in the middle of the window. --room is how many columns are centred: all that are shown, or on large
-     screens, where the floor carries on, enough to leave as much space left of the TV as right of the plant. */
+  /* The room sits in the middle of the window, with as much space left of the TV as right of the last thing on the
+     right. The dance pad's corner sticks out 6 columns left of the TV and doesn't count. --room is how many columns are
+     centred: all that are shown, or on large screens, where the floor carries on, enough to balance the TV and the plant. */
   --room: var(--shown);
   --in: max(0px, round(down, calc((100vw - var(--px) * var(--room)) / 2), var(--dot)));
   --fit: 100vw;
@@ -42,11 +43,13 @@
 }
 @media (max-width: 1099px) {
   :root {
+    --from: 5;
     --shown: 250;
   }
 }
 @media (max-width: 849px) {
   :root {
+    --from: 3;
     --shown: 210;
   }
 }
@@ -65,7 +68,7 @@
    never bigger than --most, set by the text size, so zooming out shrinks both. */
 @media (min-width: 1100px) {
   :root {
-    --room: 307;
+    --room: 319;
     --head: calc(var(--font) * 26.9);
     --tall: 125;
     --most: calc(var(--font) * 0.3);
