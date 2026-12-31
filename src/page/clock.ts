@@ -1,6 +1,6 @@
 // The wall clock's hands can be dragged to another time of day. A little after they're let go, they run back to
 // Berkeley's.
-const WAIT = 4000, RETURN = 1200;
+const WAIT = 15_000, RETURN = 1200;
 const TURN = 2 * Math.PI;
 const wrap = (hour: number) => ((hour % 24) + 24) % 24;
 /** The shortest way round from one angle or hour to another, on a circle of `size`. */
