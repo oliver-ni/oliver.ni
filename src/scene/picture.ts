@@ -13,6 +13,7 @@ import type { Screen } from './monitor/slideshow.ts';
 import { placed, shadowOf } from './paint.ts';
 import { lampLit } from './room/gadgets.ts';
 import { behindArm, behindSofa, PLUSH_ROW, rugShade } from './room/layout.ts';
+import { clockCells } from './room/clock.ts';
 import { LAMP_IN, lampRim, light, PRINTER_X, times } from './room/light.ts';
 import type { Time } from './room/light.ts';
 import { bird, cycling, drum, inDrum, lampOff, litArrows, monitorBlink, monitorOff, odor, odorDuration, spaghetti } from './room/overlays.ts';
@@ -54,6 +55,7 @@ export function makePicture(canvas: HTMLCanvasElement, stage: Stage) {
   const photo = document.querySelector<HTMLElement>('#photo')!;
   const plush = document.querySelector('#octopus')!;
   const lampButton = document.querySelector('#lamp')!;
+  const clockHands = document.querySelector<HTMLElement>('#clock')!;
   let shownPixels: number[]|Uint32Array<ArrayBuffer>|null = null;
   canvas.addEventListener('contextrestored', () => { shownPixels = null; });
   // What this frame is lit by: `now` is the light to blend, `glow` the lamp's, `daylight` how much sun is on the fur.
@@ -129,6 +131,12 @@ export function makePicture(canvas: HTMLCanvasElement, stage: Stage) {
     if (printer.kind === 'tangled') {
       for (const [x, y, rgb] of spaghetti[Math.min(3, Math.floor(printer.since / 1.2))]) dab(x + PRINTER_X, y, rgb);
     }
+  }
+
+  function drawClock() {
+    const [left, top] = home().room.clock;
+    for (const [x, y, rgb] of clockCells(roomState().hour)) dab(left + x, top + y, rgb);
+    for (const [name, at] of [['--clock-x', left], ['--clock-y', top]] as const) clockHands.style.setProperty(name, String(at));
   }
 
   function drawPad() {
@@ -363,6 +371,7 @@ export function makePicture(canvas: HTMLCanvasElement, stage: Stage) {
     image.data.fill(0);
     drawMonitor();
     drawTricks();
+    drawClock();
     drawPad();
     drawAir();
     drawPlant();

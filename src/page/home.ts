@@ -3,6 +3,7 @@ import { times } from '../scene/room/light.ts';
 import { startBoard, startWindow } from '../scene/room/wall.ts';
 import { startCats } from '../scene/stage.ts';
 import { makeBackdrop } from './backdrop.ts';
+import { startClock } from './clock.ts';
 import { colorPage, params, phaseAt, phaseNow, sunNow } from './daylight.ts';
 import type { Sun } from './daylight.ts';
 import { loaded } from './retry.ts';
@@ -24,7 +25,13 @@ function light(sun: Sun) {
   cork.relight(times[now.from], times[now.to], now.mix);
   view.relight(now.from, now.to, now.mix);
 }
-const lightNow = () => light(sunNow());
+// The hour the clock's hands have been dragged to, if they have.
+let held: number | null = null;
+const lightNow = () => light(held === null ? sunNow() : { ...sunNow(), hour: held });
+const clock = startClock(document.querySelector('#clock')!, () => held ?? sunNow().hour, () => sunNow().hour, (hour) => {
+  held = hour;
+  lightNow();
+});
 
 lightNow();
 if (params.has('play')) {
@@ -35,7 +42,7 @@ if (params.has('play')) {
     requestAnimationFrame(step);
   });
 } else {
-  setInterval(lightNow, 60_000);
+  setInterval(() => { lightNow(); clock.say(); }, 60_000);
   // Everything switches in the same frame. Crossing two breakpoints at once calls this twice.
   let shown = roomNow();
   for (const [, size] of roomSizes) size.addEventListener('change', () => {
