@@ -492,13 +492,10 @@ bicBB.a
 .bBBaa
 .aaaV`);
 
-// A small brass holder and a thin stick standing in it.
-strokes('d', [96,143,147]);
-stamp(143,94,`
-.eEEk
-..DD`);
+// A small brass holder and a thin stick standing in it, ember at the tip.
+strokes('d', [95,144,146]);
+stamp(144,94,`eEk`);
 rect(145,88,1,6,'k');
-dot(144,88,'N');
 dot(145,87,'R');
 }));
 
