@@ -513,29 +513,36 @@ header p {
 @media (max-width: 639px) {
   /* The floor carries on to the right edge when the room is a few pixels narrower than the screen. */
   #scene {
-    display: flex;
-    flex-direction: column;
     aspect-ratio: 194 / 120;
     overflow: visible;
     clip-path: inset(0 -100vw);
   }
   /* Safari fills the strip behind its address bar with one flat color: the page's, unless a sticky box with a
-     background color is at the bottom of the screen, on top, and at least nine tenths as wide. This one lies over the
-     room's last 40 rows, which are floor, in the floor's color, and paints nothing: padding takes its whole height and
-     the color is kept to the content box. */
+     background color is at the bottom of the screen, on top, and at least nine tenths as wide. This one is in the
+     floor's color and can only travel over the room's last 48 rows, which are floor, so the strip is the wall's color
+     until the floor reaches it. It paints nothing: padding takes its whole height and the color is kept to the content
+     box. */
   #under {
-    display: block;
-    position: sticky;
+    display: flex;
+    position: absolute;
     z-index: 3;
+    bottom: 0;
+    left: 50%;
+    width: 100vw;
+    height: calc(var(--px) * 48);
+    translate: -50%;
+    flex-direction: column;
+    justify-content: flex-end;
+    pointer-events: none;
+  }
+  #under div {
+    position: sticky;
+    bottom: 0;
     box-sizing: border-box;
     flex: none;
-    align-self: center;
-    width: 100vw;
-    margin-top: auto;
-    height: calc(var(--px) * 40);
-    padding-top: calc(var(--px) * 40);
+    height: calc(var(--px) * 12);
+    padding-top: calc(var(--px) * 12);
     background: var(--floor, #dfbf99) content-box;
-    pointer-events: none;
   }
   #scroll {
     padding-top: 82px;
