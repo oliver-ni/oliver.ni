@@ -14,6 +14,10 @@ const page: Record<TimeOfDay, Rgb> = {
   morning: [255, 246, 238], day: [255, 250, 241], sunset: [249, 238, 227], night: [20, 22, 36],
 };
 const glowing: Record<TimeOfDay, Rgb> = { ...page, sunset: [250, 214, 186] };
+// The floorboards along the room's bottom edge, for what shows under the page.
+const floor: Record<TimeOfDay, Rgb> = {
+  morning: [230, 187, 153], day: [223, 191, 153], sunset: [229, 145, 118], night: [94, 61, 56],
+};
 
 export const params = new URLSearchParams(location.search);
 
@@ -132,6 +136,8 @@ export function colorPage(phase: Phase) {
   const root = document.documentElement.style;
   root.setProperty('--page', `rgb(${bg.map(Math.round)})`);
   root.setProperty('--glow', `rgb(${glow.map(Math.round)})`);
+  // The room's pictures cross-fade, so the floor's color is a plain mix.
+  root.setProperty('--floor', `rgb(${floor[phase.from].map((v, i) => Math.round(v + (floor[phase.to][i] - v) * phase.mix))})`);
   root.setProperty('--text', `rgb(${readable(dark ? [213, 215, 222] : [54, 65, 83], bg, dark ? 255 : 0)})`);
   root.setProperty('--link', dark ? '#ffffff' : `rgb(${readable([16, 24, 40], bg, 0)})`);
   document.documentElement.toggleAttribute('data-dark', dark);
