@@ -134,7 +134,10 @@ export function makePicture(canvas: HTMLCanvasElement, stage: Stage) {
   }
 
   function drawClock() {
-    const [left, top] = home().room.clock;
+    const at = home().room.clock;
+    clockHands.hidden = !at;
+    if (!at) return;
+    const [left, top] = at;
     for (const [x, y, rgb] of clockCells(roomState().hour)) dab(left + x, top + y, rgb);
     for (const [name, at] of [['--clock-x', left], ['--clock-y', top]] as const) clockHands.style.setProperty(name, String(at));
   }

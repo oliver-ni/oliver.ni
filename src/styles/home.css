@@ -494,11 +494,11 @@ header p {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-/* A little wider than the clock, so the hands are easy to grab on a phone. */
+/* A little wider than the clock, so the hands are easy to grab. */
 #clock {
   position: absolute;
   z-index: 3;
-  top: calc(var(--px) * (var(--clock-y, 0) - 3 - var(--cut, 0)));
+  top: calc(var(--px) * (var(--clock-y, 0) - 3));
   left: calc(var(--px) * (var(--clock-x, 0) - 3 - var(--from)));
   width: calc(var(--px) * 23);
   aspect-ratio: 1;
@@ -513,7 +513,6 @@ header p {
 /* Phone. It loses the room's top 8 rows as well. */
 @media (max-width: 639px) {
   #scene {
-    --cut: 8;
     aspect-ratio: 194 / 120;
   }
   /* The room comes first, with the name on its wall above the TV, and the wall's glow moves from the page to the room. */

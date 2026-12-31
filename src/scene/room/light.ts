@@ -56,19 +56,19 @@ const allLamps: Lamp[] = [
 /** What a room of one size has in it, and how far its furniture is moved in. */
 export type Room = {
   shown: [first: number, count: number]; tvIn: number; deskIn: number; plantIn?: number;
-  /** The wall clock's top left. */
-  clock: [x: number, y: number];
+  /** The wall clock's top left, in the rooms that have one. */
+  clock?: [x: number, y: number];
   extras?: boolean; desk?: boolean; printer?: boolean;
 };
 export type RoomName = 'wide' | 'full' | 'cosy' | 'snug' | 'small';
 export const ROOMS: Record<RoomName, Room> = {
   // In both rooms, leave two columns past the outermost monstera leaf.
-  wide: { shown: [-12, 332], extras: true, desk: true, printer: true, tvIn: -12, deskIn: 12, plantIn: 14, clock: [27, 10] },
+  wide: { shown: [-12, 332], extras: true, desk: true, printer: true, tvIn: -12, deskIn: 12, plantIn: 14, clock: [85, 16] },
   full: { shown: [0, 306], extras: true, desk: true, printer: true, tvIn: 0, deskIn: 0, plantIn: 0, clock: [16, 10] },
   cosy: { shown: [5, 250], desk: true, printer: true, tvIn: 0, deskIn: -22, clock: [16, 10] },
   snug: { shown: [3, 210], printer: true, tvIn: 0, deskIn: 0, clock: [16, 10] },
   // The TV sits further in.
-  small: { shown: [14, 194], tvIn: 14, deskIn: 0, clock: [88, 12] },
+  small: { shown: [14, 194], tvIn: 14, deskIn: 0 },
 };
 // The TV and its table are centred on the dance pad, and the printer makes room for them.
 export const TV_X = 5, PRINTER_X = 8;
