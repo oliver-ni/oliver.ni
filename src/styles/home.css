@@ -356,7 +356,7 @@ header p {
   outline-offset: 2px;
   border-radius: 4px;
 }
-#octopus:focus-visible, #lamp:focus-visible {
+#octopus:focus-visible, #lamp:focus-visible, #clock:focus-visible {
   border-radius: 14px;
 }
 #monitor:focus-visible {
@@ -494,6 +494,22 @@ header p {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+/* A little wider than the clock, so the hands are easy to grab. */
+#clock {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--px) * (var(--clock-y, 0) - 3));
+  left: calc(var(--px) * (var(--clock-x, 0) - 3 - var(--from)));
+  width: calc(var(--px) * 23);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#clock:active {
+  cursor: grabbing;
+}
 /* Phone. It loses the room's top 8 rows as well. */
 @media (max-width: 639px) {
   #scene {
@@ -609,7 +625,7 @@ header p {
     z-index: 2;
     pointer-events: none;
   }
-  #scene :is(a, button) {
+  #scene :is(a, button, #clock) {
     pointer-events: auto;
   }
   /* The cats and pads take clicks below the board, though a leaping cat can be drawn over it. */
